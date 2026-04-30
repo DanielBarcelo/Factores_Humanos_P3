@@ -1,21 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hello World con Vue</title>
-    <link rel="stylesheet" href="styles.css" />
-    <!--añadir links de Vue y tu .js -->
-      <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-      <script src="./app.js" defer></script>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CookVibes - Inicio</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Tipografía limpia y legible para evitar fatiga visual -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="top-bar">
+        <!-- Etiqueta iconográfica para el Perfil para no saturar con texto -->
+        <button id="btn-perfil" class="icon-button" aria-label="Ir al Perfil">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+        </button>
+    </header>
 
-  </head>
-  <body>
-    <div id="app">
-      <h1> {{mensaje1}} </h1> 
-      <p> {{mensaje2}} con
-        <a v-bind:href="mostrarUrl()">Vue.js</a>
-      </p>
-    </div>
-  </body>
+    <main class="home-container">
+        <section class="greeting-section">
+            <!-- Etiqueta textual conversacional estricta según el documento -->
+            <h1 class="greeting-title">Hola de nuevo, <span id="user-name">Marina</span></h1>
+            <h2 class="greeting-subtitle">¿Qué quieres hacer hoy?</h2>
+        </section>
+
+        <section class="action-section">
+            <!-- Verbos en infinitivo / Acciones claras (Sintaxis estricta) -->
+            <button id="btn-receta-adaptada" class="primary-action-btn burbuja-btn">
+                Receta Adaptada
+            </button>
+            <button id="btn-planificar-menu" class="secondary-action-btn burbuja-btn">
+                Planificar Menú
+            </button>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
 </html>

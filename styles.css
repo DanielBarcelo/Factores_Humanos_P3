@@ -1,10 +1,103 @@
-/* em relativa al font-size de ese elemento
-  rem relativa al font-size del elemento root, html
-  auto para centrar respecto a su contenedor
-  */
+:root {
+    /* Paleta de colores minimalista y relajante (cero estridencias) */
+    --bg-color: #FAFAFA;
+    --text-main: #2C2C2C;
+    --text-muted: #666666;
+    --btn-bg-primary: #FFFFFF;
+    --btn-border: #E0E0E0;
+    --btn-hover-bg: #F0F0F0;
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
 
-#app {
-  margin: 3rem auto;
-  max-width: 40rem;
-  padding: 1rem;
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.top-bar {
+    width: 100%;
+    max-width: 600px; /* Diseño mobile-first */
+    display: flex;
+    justify-content: flex-end;
+    padding: 24px;
+}
+
+.icon-button {
+    background: none;
+    border: none;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.icon-button:hover {
+    transform: scale(1.05);
+}
+
+.home-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+    padding: 0 24px;
+    text-align: center;
+    margin-top: -10vh; /* Centrado visual compensado */
+}
+
+.greeting-section {
+    margin-bottom: 48px;
+}
+
+.greeting-title {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.greeting-subtitle {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.action-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+/* Patrón visual: Burbujas amplias para accesibilidad cognitiva y motriz */
+.burbuja-btn {
+    width: 100%;
+    padding: 24px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 50px; /* Forma redondeada tipo burbuja */
+    border: 2px solid var(--btn-border);
+    background-color: var(--btn-bg-primary);
+    color: var(--text-main);
+    cursor: pointer;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.3s ease;
+}
+
+.burbuja-btn:hover, .burbuja-btn:active {
+    background-color: var(--btn-hover-bg);
+    border-color: #CCCCCC;
+    transform: translateY(-2px);
 }
