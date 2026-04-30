@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hello World con Vue</title>
+    <link rel="stylesheet" href="styles.css" />
+    <!--añadir links de Vue y tu .js -->
+      <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+      <script src="./app.js" defer></script>
+
+  </head>
+  <body>
+    <div id="app">
+      <h1> {{mensaje1}} </h1> 
+      <p> {{mensaje2}} con
+        <a v-bind:href="mostrarUrl()">Vue.js</a>
+      </p>
+    </div>
+  </body>
+</html>
