@@ -18,9 +18,10 @@
         <h3>{{ receta.nombre }}</h3>
         <p>{{ receta.descripcion }}</p>
         <div class="ver-mas-container">
-          <span class="btn-ver-mas">Ver más ➔</span>
+          <span class="btn-ver-mas" @click="$emit('ver-detalle',receta)">Ver más ➔</span>
         </div>
       </div>
+      
 
     </div>
   </div>
@@ -46,7 +47,7 @@ defineProps({
 });
 
 // Definimos el evento que este hijo envía al padre
-defineEmits(['fijar']);
+defineEmits(['fijar','ver-detalle']);
 </script>
 
 <style scoped>

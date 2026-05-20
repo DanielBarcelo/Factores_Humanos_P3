@@ -5,12 +5,17 @@ import RecetaRapidaView from './components/RecetaRapidaView.vue'
 import LowEffortView from './components/LowEffortView.vue'
 import PlanificarMenuView from './components/PlanificarMenuView.vue'
 import ModoConcentracionView from './components/ModoConcentracionView.vue'
+import LibroRecetasView from './components/LibroRecetasView.vue'
 
 const pantallaActual = ref('home')
 const historial = ref(['home'])
 
-// variable vacia para guardar los datos del menu
 const datosPlanificacion = ref(null)
+
+// Variables para el Libro de Recetas
+const recetaSeleccionada = ref(null)
+const modoLibro = ref('detalle') 
+const planCompletoFinal = ref([]) // Guardará el menú entero de toda la semana
 
 const irAPantalla = (nombre) => {
   pantallaActual.value = nombre
@@ -19,8 +24,8 @@ const irAPantalla = (nombre) => {
 
 const volverAtras = () => {
   if (historial.value.length > 1) {
-    historial.value.pop() // Quitamos la actual
-    pantallaActual.value = historial.value[historial.value.length - 1] // Vamos a la anterior
+    historial.value.pop() 
+    pantallaActual.value = historial.value[historial.value.length - 1] 
   }
 }
 
@@ -29,17 +34,23 @@ const irAHome = () => {
   historial.value = ['home']
 }
 
-// Función para ir a concentración con datos desde planificar menu
 const irAConcentracionConDatos = (datosRecibidos) => {
-  datosPlanificacion.value = datosRecibidos // Guardamos el paquete
-  irAPantalla('modo-concentracion')         // Cambiamos de pantalla
+  datosPlanificacion.value = datosRecibidos 
+  irAPantalla('modo-concentracion')         
 }
 
-const manejarRecetas = (datos) => {
-  console.log("Datos recibidos en App.vue:", datos);
-  // Aquí irá la lógica de las recetas hardcodeadas que mencionaste
+// NUEVO: Funciones para abrir el libro en sus dos modos
+const abrirLibroDetalle = (receta) => {
+  recetaSeleccionada.value = receta;
+  modoLibro.value = 'detalle';
+  irAPantalla('libro-recetas');
 };
 
+const abrirLibroRevision = (planCompleto) => {
+  planCompletoFinal.value = planCompleto;
+  modoLibro.value = 'revision';
+  irAPantalla('libro-recetas');
+};
 </script>
 
 <template>
@@ -83,9 +94,19 @@ const manejarRecetas = (datos) => {
       @ver-recetas="irAConcentracionConDatos" 
     />
 
-    <ModoConcentracionView 
+<ModoConcentracionView 
       v-if="pantallaActual === 'modo-concentracion'" 
       :datos="datosPlanificacion"
+      @ver-detalle="abrirLibroDetalle"
+      @finalizar-plan="abrirLibroRevision"
+    />
+
+    <LibroRecetasView 
+      v-if="pantallaActual === 'libro-recetas'" 
+      :receta="recetaSeleccionada"
+      :modo="modoLibro" 
+      :plan-completo="planCompletoFinal"
+      :datos-config="datosPlanificacion"
     />
 
   </div>

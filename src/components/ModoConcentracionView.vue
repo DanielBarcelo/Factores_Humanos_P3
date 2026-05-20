@@ -16,6 +16,7 @@
           :receta="tarjeta.receta"
           :fijada="tarjeta.fijada"
           @fijar="toggleFijarTarjeta(index)"
+          @ver-detalle="$emit('ver-detalle', $event)"
         />
 
       </div>
@@ -59,6 +60,8 @@ import TarjetaReceta from './TarjetaReceta.vue'
 const props = defineProps({
   datos: Object
 })
+
+const emit = defineEmits(['ver-detalle', 'finalizar-plan'])
 
 // BASE DE DATOS EXTENDIDA (Mantenida intacta como pediste)
 const baseDeDatosRecetas = [
@@ -205,8 +208,7 @@ const confirmarSeleccion = () => {
     indiceMomentoActual.value++ 
     inicializarTarjetas() 
   } else {
-    alert("¡Felicidades! Has completado todos los momentos seleccionados.")
-    console.log("Elección final total:", historialSeleccionado.value)
+    emit('finalizar-plan', historialSeleccionado.value)
   }
 }
 
