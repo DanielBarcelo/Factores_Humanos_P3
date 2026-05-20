@@ -5,55 +5,51 @@
     </header>
 
     <div class="seccion-necesidades">
-      <!-- 1. NECESIDADES (Selección Única) -->
       <h2 class="sub-header">¿Qué necesidades tienes?</h2>
       <div class="categorias-flex">
-        <div 
+        <IconoSeleccion 
           v-for="tipo in ['ejercicio', 'concentracion', 'ahorrar']" 
-          :key="tipo" 
-          class="categoria-wrapper"
-        >
-          <div 
-            class="icono-principal" 
-            @click="seleccionarNecesidad(tipo)"
-            :class="{ 'is-selected': necesidadSeleccionada === tipo }"
-          >
-            <img :src="`../assets/icon_${tipo}.png`" :alt="tipo">
-            <span>{{ tipo }}</span>
-          </div>
-        </div>
+          :key="tipo"
+          :valor="tipo"
+          :seleccionado="necesidadSeleccionada === tipo"
+          @seleccionar="seleccionarNecesidad"
+        />
       </div>
 
-      <!-- 2. PLANIFICACIÓN (Selección Múltiple) -->
       <h2 class="sub-header">¿Qué quieres planificar?</h2>
       <div class="categorias-flex">
-        <div 
+        <IconoSeleccion 
           v-for="momento in ['desayuno', 'comida', 'cena']" 
-          :key="momento" 
-          class="categoria-wrapper"
-        >
-          <div 
-            class="icono-principal" 
-            @click="toggleMomento(momento)"
-            :class="{ 'is-selected': momentosSeleccionados.has(momento) }"
-          >
-            <img :src="`../assets/icon_${momento}.png`" :alt="momento">
-            <span>{{ momento }}</span>
-          </div>
-        </div>
+          :key="momento"
+          :valor="momento"
+          :seleccionado="momentosSeleccionados.has(momento)"
+          @seleccionar="toggleMomento"
+        />
       </div>
 
-      <!-- 3. PRIORIDAD -->
       <h2 class="sub-header">¿Qué recetas quieres priorizar?</h2>
       <div class="prioridad-flex">
-        <button @click="prioridad = 'propias'" class="btn" :class="prioridad === 'propias' ? 'btn-black' : 'btn-white'">Las mías</button>
-        <button @click="prioridad = 'nuevas'" class="btn" :class="prioridad === 'nuevas' ? 'btn-black' : 'btn-white'">Nuevas</button>
+        <BotonPrioridad 
+          valor="propias"
+          texto="Las mías"
+          :seleccionado="prioridad === 'propias'"
+          @seleccionar="prioridad = $event"
+        />
+        <BotonPrioridad 
+          valor="nuevas"
+          texto="Nuevas"
+          :seleccionado="prioridad === 'nuevas'"
+          @seleccionar="prioridad = $event"
+        />
       </div>
 
-      <!-- CALENDARIO -->
       <h2 class="sub-header">¿Para qué días quieres planificar?</h2>
       <div class="calendario-pro-wrapper">
-        <VDatePicker v-model="diasSeleccionados" expanded multiple :attributes="attributes" />
+        <VCalendar 
+          expanded 
+          :attributes="attributes" 
+          @dayclick="toggleDia" 
+        />
       </div>
 
       <div class="footer-acciones">
@@ -72,16 +68,19 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+// Importamos los sub-componentes que acabamos de crear
+import IconoSeleccion from './IconoSeleccion.vue';
+import BotonPrioridad from './BotonPrioridad.vue';
 
 const emit = defineEmits(['ver-recetas']);
 
-// ESTADOS
-const necesidadSeleccionada = ref('ejercicio'); // Selección única (Radio)
-const momentosSeleccionados = ref(new Set());    // Selección múltiple (Toggle)
+// ESTADOS CENTRALIZADOS (Single Source of Truth)
+const necesidadSeleccionada = ref('ejercicio'); 
+const momentosSeleccionados = ref(new Set());    
 const prioridad = ref('propias');
-const diasSeleccionados = ref([]);
+const diasSeleccionados = ref([]); 
 
-// LÓGICA DE SELECCIÓN
+// LÓGICA DE SELECCIÓN (Modificada por los eventos de los hijos)
 const seleccionarNecesidad = (tipo) => {
   necesidadSeleccionada.value = tipo;
 };
@@ -94,75 +93,58 @@ const toggleMomento = (momento) => {
   }
 };
 
-// BOTÓN DISABLED SI NO HAY MOMENTOS
+const toggleDia = (day) => {
+  const fechasActuales = [...diasSeleccionados.value];
+  const index = fechasActuales.findIndex(d => d.getTime() === day.date.getTime());
+
+  if (index >= 0) {
+    fechasActuales.splice(index, 1);
+  } else {
+    fechasActuales.push(day.date);
+  }
+  
+  diasSeleccionados.value = fechasActuales; 
+};
+
+// Computed Properties (Parte 4, Pág 10)
 const botonVerDisabled = computed(() => {
-  return momentosSeleccionados.value.size === 0 || diasSeleccionados.value.length === 0;
+  const hayDias = diasSeleccionados.value.length > 0;
+  return momentosSeleccionados.value.size === 0 || !hayDias;
 });
 
-// CALENDARIO ATTRIBUTES
 const attributes = computed(() => [
   {
-    highlight: { contentClass: 'dia-seleccionado-custom' },
-    dates: diasSeleccionados.value,
+    highlight: { 
+      color: 'gray', 
+      contentClass: 'dia-seleccionado-custom' 
+    },
+    dates: diasSeleccionados.value, 
   },
 ]);
 
+// ACCIÓN DE ENVÍO
 const verRecetas = () => {
-  const fechasOrdenadas = [...diasSeleccionados.value].sort((a, b) => a - b);
-  const fechasFormateadas = fechasOrdenadas.map(date => date.toLocaleDateString('es-ES'));
+  try {
+    const fechasOrdenadas = [...diasSeleccionados.value].sort((a, b) => a - b);
+    const fechasFormateadas = fechasOrdenadas.map(date => date.toLocaleDateString('es-ES'));
 
-  emit('ver-recetas', { 
-    necesidad: necesidadSeleccionada.value,
-    momentos: Array.from(momentosSeleccionados.value),
-    prioridad: prioridad.value,
-    dias: fechasFormateadas 
-  });
+    emit('ver-recetas', { 
+      necesidad: necesidadSeleccionada.value,
+      momentos: Array.from(momentosSeleccionados.value),
+      prioridad: prioridad.value,
+      dias: fechasFormateadas
+    });
+
+  } catch (error) {
+    console.error("Error al formatear las fechas:", error);
+  }
 };
 </script>
 
 <style scoped>
-<style scoped>
-/* Estilo para el círculo seleccionado */
-.icono-principal.is-selected {
-  background-color: black !important;
-  color: white !important;
-}
+/* Los estilos del Layout General se quedan aquí, 
+   pero hemos delegado el CSS de los botones a sus componentes hijos */
 
-.icono-principal.is-selected img {
-  filter: brightness(0) invert(1); /* Pone el icono en blanco si es oscuro */
-}
-
-/* Estilo para el botón deshabilitado */
-.btn-ver-recetas:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-  box-shadow: none;
-  transform: none;
-}
-
-.calendario-pro-wrapper {
-  width: 100%;
-  max-width: 450px;
-  margin-bottom: 50px;
-  border: 2px solid black;
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-}
-
-.btn-ver-recetas {
-  /* ... tus estilos del botón ... */
-  background-color: #000;
-  color: white;
-  padding: 15px 45px;
-  border-radius: 30px;
-  font-weight: bold;
-  cursor: pointer;
-  border: none;
-}
-</style>
-
-<style scoped>
 .planificar-menu {
   padding: 20px;
   display: flex;
@@ -203,7 +185,6 @@ const verRecetas = () => {
   margin-bottom: 60px;
 }
 
-/* Estilos específicos para la sección de botones de prioridad */
 .prioridad-flex {
   display: flex;
   justify-content: center;
@@ -211,45 +192,14 @@ const verRecetas = () => {
   margin-bottom: 60px;
 }
 
-.categoria-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 120px;
-}
-
-.icono-principal {
-  width: 110px;
-  height: 110px;
+.calendario-pro-wrapper {
+  width: 100%;
+  max-width: 450px;
+  margin-bottom: 50px;
   border: 2px solid black;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  background: white;
-  transition: all 0.2s ease;
-}
-
-.icono-principal:active {
-  transform: scale(0.95);
-}
-
-.icono-principal:hover {
-  background-color: #f9f9f9;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-.icono-principal img {
-  width: 50px;
-  margin-bottom: 5px;
-}
-
-.icono-principal span {
-  font-size: 0.85rem;
-  font-weight: bold;
-  text-align: center;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
 }
 
 .footer-acciones {
@@ -272,13 +222,19 @@ const verRecetas = () => {
   box-shadow: 0 4px 15px rgba(0,0,0,0.2);
 }
 
-.btn-ver-recetas:hover {
+.btn-ver-recetas:hover:not(:disabled) {
   background-color: #333;
   transform: scale(1.05);
 }
 
-.btn-ver-recetas:active {
+.btn-ver-recetas:active:not(:disabled) {
   transform: scale(0.95);
 }
 
+.btn-ver-recetas:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
 </style>

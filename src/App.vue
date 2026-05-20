@@ -4,9 +4,13 @@ import HomeView from './components/HomeView.vue'
 import RecetaRapidaView from './components/RecetaRapidaView.vue'
 import LowEffortView from './components/LowEffortView.vue'
 import PlanificarMenuView from './components/PlanificarMenuView.vue'
+import ModoConcentracionView from './components/ModoConcentracionView.vue'
 
 const pantallaActual = ref('home')
 const historial = ref(['home'])
+
+// variable vacia para guardar los datos del menu
+const datosPlanificacion = ref(null)
 
 const irAPantalla = (nombre) => {
   pantallaActual.value = nombre
@@ -24,6 +28,18 @@ const irAHome = () => {
   pantallaActual.value = 'home'
   historial.value = ['home']
 }
+
+// Función para ir a concentración con datos desde planificar menu
+const irAConcentracionConDatos = (datosRecibidos) => {
+  datosPlanificacion.value = datosRecibidos // Guardamos el paquete
+  irAPantalla('modo-concentracion')         // Cambiamos de pantalla
+}
+
+const manejarRecetas = (datos) => {
+  console.log("Datos recibidos en App.vue:", datos);
+  // Aquí irá la lógica de las recetas hardcodeadas que mencionaste
+};
+
 </script>
 
 <template>
@@ -64,7 +80,14 @@ const irAHome = () => {
     <PlanificarMenuView 
       v-if="pantallaActual === 'planificar-menu'" 
       @volver="volverAtras" 
+      @ver-recetas="irAConcentracionConDatos" 
     />
+
+    <ModoConcentracionView 
+      v-if="pantallaActual === 'modo-concentracion'" 
+      :datos="datosPlanificacion"
+    />
+
   </div>
 </template>
 
