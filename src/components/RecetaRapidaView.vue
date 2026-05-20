@@ -71,7 +71,7 @@
             <div class="sub-burbujas">
               <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Queso' }" @click="seleccionar('lacteos', 'Queso')"><img src="../assets/queso.png"></div>
               <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Leche' }" @click="seleccionar('lacteos', 'Leche')"><img src="../assets/leche.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Nata' }" @click="seleccionar('lacteos', 'Nata')"><img src="../assets/nata.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Yogur' }" @click="seleccionar('lacteos', 'Yogur')"><img src="../assets/yogur.png"></div>
               <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Otros' }" @click="seleccionar('lacteos', 'Otros')"><img src="../assets/otros.png"></div>
             </div>
           </div>
@@ -87,7 +87,7 @@
             <div class="icono-principal" 
                  :class="{ 'seleccionado': selecciones.trastos }" 
                  @click="toggle('trastos')">
-              <img src="../assets/icon_trastos.png" alt="Trastos">
+              <img src="../assets/icon_trastos.png" alt="Trastos" class="img-trastos">
               <span>{{ selecciones.trastos ? selecciones.trastos : 'Trastos' }}</span>
             </div>
             <div class="sub-burbujas">
@@ -121,10 +121,10 @@
               <span>{{ selecciones.otros_cat ? selecciones.otros_cat : 'Otros' }}</span>
             </div>
             <div class="sub-burbujas">
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Huevos' }" @click="seleccionar('otros_cat', 'Huevos')"><span style="font-size: 0.7rem">Huevos</span></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pan' }" @click="seleccionar('otros_cat', 'Pan')"><span style="font-size: 0.8rem">Pan</span></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Aceite' }" @click="seleccionar('otros_cat', 'Aceite')"><span style="font-size: 0.7rem">Aceite</span></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pasta' }" @click="seleccionar('otros_cat', 'Pasta')"><span style="font-size: 0.7rem">Pasta</span></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Huevos' }" @click="seleccionar('otros_cat', 'Huevos')"><img src="../assets/huevos.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pan' }" @click="seleccionar('otros_cat', 'Pan')"><img src="../assets/pan.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Aceite' }" @click="seleccionar('otros_cat', 'Aceite')"><img src="../assets/aceite.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pasta' }" @click="seleccionar('otros_cat', 'Pasta')"><img src="../assets/pasta.png"></div>
             </div>
           </div>
         </div>
@@ -143,11 +143,13 @@
 <script setup>
 import { ref, reactive } from 'vue';
 
+// Definimos lo que mandamos para arriba al componente padre (App.vue)
 const emit = defineEmits(['volver', 'ver-receta']);
 
+// Guardamos cuál está desplegada. Si es null significa que están todas cerradas
 const abierta = ref(null);
 
-// Un único objeto reactivo para centralizar el estado de todas las selecciones
+// Agrupamos los datos seleccionados en un único objeto reactive para tenerlo todo ordenado
 const selecciones = reactive({
   tiempo: null,
   verdura: null,
@@ -158,24 +160,23 @@ const selecciones = reactive({
   otros_cat: null
 });
 
+// Si volvemos a clicar en la misma que ya está abierta, la cerramos pasando null
 const toggle = (categoria) => {
   abierta.value = abierta.value === categoria ? null : categoria;
 };
 
-// Función genérica para guardar el valor en la categoría correspondiente y cerrar el menú
+// Guardamos el ingrediente o tiempo seleccionado en el objeto y cerramos el menú
 const seleccionar = (categoria, valor) => {
   selecciones[categoria] = valor;
   abierta.value = null; 
 };
 
 const irAReceta = () => {
-  // Opcional: Aquí podrías emitir el objeto 'selecciones' para que App.vue sepa qué se eligió
   emit('ver-receta', selecciones);
 };
 </script>
 
 <style scoped>
-/* Agrega estos nuevos estilos al principio */
 .receta-rapida {
   padding: 20px;
   display: flex;
@@ -195,7 +196,6 @@ const irAReceta = () => {
   margin: 0;
 }
 
-/* Modifica .seccion para quitar el margin-top porque ya lo compensa el header-principal */
 .seccion {
   display: flex;
   flex-direction: column;
@@ -216,7 +216,7 @@ const irAReceta = () => {
   align-items: center;
   padding: 20px;
   max-width: 800px;
-  margin-bottom: 40px; /* Separación entre contenedores */
+  margin-bottom: 40px; 
 }
 
 .sub-header {
@@ -229,6 +229,7 @@ const irAReceta = () => {
 .categorias-flex {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap; 
   gap: 50px; 
 }
 
@@ -238,6 +239,11 @@ const irAReceta = () => {
   flex-direction: column;
   align-items: center;
   width: 110px;
+}
+
+/* Subimos el z-index de la que se abre para que el desplegable no quede oculto detrás de la fila inferior */
+.categoria-wrapper.is-open {
+  z-index: 20;
 }
 
 .icono-principal {
@@ -301,6 +307,12 @@ const irAReceta = () => {
   font-weight: bold;
 }
 
+/* Bajamos un pelín el texto y las imágenes de las sub-burbujas para que no queden tan pegados arriba */
+.burbuja span,
+.burbuja img {
+  margin-top: 4px;
+}
+
 .burbuja:hover {
   border-color: #000000;
   background-color: #f0f8ff;
@@ -308,7 +320,6 @@ const irAReceta = () => {
 
 .burbuja img { width: 30px; }
 
-/* Estilos para el botón final */
 .footer-acciones {
   margin: 40px 0 60px 0;
   display: flex;
@@ -337,13 +348,11 @@ const irAReceta = () => {
   transform: scale(0.95);
 }
 
-/* Estilos para cuando la burbuja principal de tiempo tiene un valor seleccionado */
 .icono-principal.seleccionado {
   border: 3px solid black;
   background-color: #f9f9f9;
 }
 
-/* Estilos para la subburbuja seleccionada */
 .burbuja.activo {
   background-color: #000;
   border-color: #000;
@@ -352,5 +361,80 @@ const irAReceta = () => {
 .burbuja.activo span {
   color: #fff;
 }
-</style>
 
+/* Forzamos que la imagen de los trastos gane en tamaño al width general de 45px */
+.img-trastos {
+  width: 55px !important; 
+}
+
+/* Ajustes de pantalla para tablets y móviles según lo visto en las prácticas */
+@media (max-width: 768px) {
+  .header-principal h1 {
+    font-size: 2rem;
+  }
+  .categorias-flex {
+    gap: 30px;
+    row-gap: 80px; 
+  }
+}
+
+@media (max-width: 480px) {
+  .receta-rapida {
+    padding: 10px;
+  }
+  .header-principal {
+    text-align: center;
+    padding-left: 0;
+    margin-bottom: 30px;
+  }
+  .header-principal h1 {
+    font-size: 1.8rem;
+  }
+  .sub-header {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+  }
+  .ingredientes-container {
+    padding: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .categorias-flex {
+    gap: 15px;
+    row-gap: 80px; 
+  }
+  .categoria-wrapper {
+    width: 80px;
+  }
+
+  .icono-principal {
+    width: 80px;
+    height: 80px;
+  }
+  .icono-principal img {
+    width: 35px;
+  }
+  .img-trastos {
+    width: 40px !important; 
+  }
+  .icono-principal span {
+    font-size: 0.75rem;
+  }
+
+  .sub-burbujas {
+    top: 85px; 
+    gap: 8px;
+    padding: 5px;
+  }
+  .burbuja {
+    width: 45px;
+    height: 45px;
+  }
+  .burbuja img {
+    width: 25px;
+  }
+  .burbuja span {
+    font-size: 0.7rem;
+  }
+}
+</style>
