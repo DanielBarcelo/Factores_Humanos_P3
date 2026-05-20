@@ -6,18 +6,27 @@
       <h2 class="subtitulo-momento">{{ momentoActual.charAt(0).toUpperCase() + momentoActual.slice(1) }}</h2>
     </header>
 
-    <div class="carrusel-wrapper">
+<div class="carrusel-wrapper">
       <div class="carrusel-tarjetas">
         
-        <TarjetaReceta 
+        <div 
           v-for="(tarjeta, index) in tarjetasActuales" 
           :key="tarjeta.dia" 
-          :dia="tarjeta.dia"
-          :receta="tarjeta.receta"
-          :fijada="tarjeta.fijada"
-          @fijar="toggleFijarTarjeta(index)"
-          @ver-detalle="$emit('ver-detalle', $event)"
-        />
+          class="draggable-wrapper"
+          draggable="true"
+          @dragstart="iniciarArrastre($event, index)"
+          @dragover.prevent
+          @dragenter.prevent
+          @drop="soltarTarjeta($event, index)"
+        >
+          <TarjetaReceta 
+            :dia="tarjeta.dia"
+            :receta="tarjeta.receta"
+            :fijada="tarjeta.fijada"
+            @fijar="toggleFijarTarjeta(index)"
+            @ver-detalle="$emit('ver-detalle', $event)"
+          />
+        </div>
 
       </div>
     </div>
@@ -209,6 +218,33 @@ const confirmarSeleccion = () => {
   }
 }
 
+// --- LÓGICA DE DRAG AND DROP ---
+const arrastrandoIndex = ref(null);
+
+const iniciarArrastre = (event, index) => {
+  arrastrandoIndex.value = index;
+  event.dataTransfer.effectAllowed = 'move';
+};
+
+const soltarTarjeta = (event, indexDestino) => {
+  const indexOrigen = arrastrandoIndex.value;
+  
+  if (indexOrigen !== null && indexOrigen !== indexDestino) {
+    // Intercambiamos SOLAMENTE la receta y si está fijada.
+    // El 'día' (la fecha) se queda intacto en su columna original.
+    const recetaOrigen = tarjetasActuales.value[indexOrigen].receta;
+    const fijadaOrigen = tarjetasActuales.value[indexOrigen].fijada;
+
+    tarjetasActuales.value[indexOrigen].receta = tarjetasActuales.value[indexDestino].receta;
+    tarjetasActuales.value[indexOrigen].fijada = tarjetasActuales.value[indexDestino].fijada;
+
+    tarjetasActuales.value[indexDestino].receta = recetaOrigen;
+    tarjetasActuales.value[indexDestino].fijada = fijadaOrigen;
+  }
+  
+  arrastrandoIndex.value = null; // Reseteamos el estado
+};
+
 // WATCHER: Para reiniciar las tarjetas cada vez que cambian los datos del plan (necesidad, prioridad o días)
 watch(() => props.datos, () => {
   inicializarTarjetas()
@@ -338,4 +374,88 @@ onMounted(() => {
   font-size: 1.5rem;
   font-weight: bold;
 }
+
+.draggable-wrapper {
+  flex: 0 0 280px; /* Obliga a que el contenedor mida siempre 280px y NO se encoja */
+  cursor: grab;
+  display: flex;   /* Ayuda a que la tarjeta interior ocupe bien el espacio */
+}
+
+.draggable-wrapper:active {
+  cursor: grabbing;
+}
+
+/* =========================================
+   DISEÑO RESPONSIVE (MÓVILES Y PANTALLAS PEQUEÑAS)
+   ========================================= */
+@media (max-width: 768px) {
+  /* Hacemos los títulos un poco más pequeños */
+  .header-titulos h1 {
+    font-size: 1.5rem;
+  }
+  .subtitulo-momento {
+    font-size: 1.2rem;
+  }
+
+  /* Ajustamos los botones inferiores para que no se aplasten */
+  .controles-inferiores {
+    gap: 15px; /* Menos espacio entre botones */
+    flex-wrap: wrap; /* Si no caben, que bajen a la siguiente línea */
+    padding: 0 10px;
+  }
+
+  .control-item {
+    width: 90px; /* Reducimos el ancho del contenedor del botón */
+  }
+
+  .btn-circular {
+    width: 55px; /* Botones un poco más pequeños para dedos */
+    height: 55px;
+  }
+
+  .btn-circular span {
+    font-size: 1.5rem;
+  }
+
+  .txt-control {
+    font-size: 0.8rem; /* Texto descriptivo más pequeño */
+  }
+
+  .contador-badge {
+    font-size: 1.2rem;
+    width: 35px;
+    height: 35px;
+  }
+
+  /* Hacemos las tarjetas más estrechas (de 280px a 240px) */
+  .draggable-wrapper, 
+  .tarjeta {
+    flex: 0 0 240px !important;
+  }
+  
+  /* Reducimos el padding lateral del carrusel */
+  .carrusel-wrapper {
+    padding-left: 15px;
+  }
+  .carrusel-tarjetas {
+    padding-right: 15px;
+  }
+}
+
+
+/* --- RESPONSIVE PLANIFICAR MENU --- */
+@media (max-width: 768px) {
+  .categorias-flex {
+    gap: 15px; /* Reducimos el hueco de 60px a 15px */
+    flex-wrap: wrap; /* Si no caben 3 en fila, el último baja a la siguiente línea */
+  }
+  .prioridad-flex {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .header-principal h1 {
+    font-size: 2rem;
+  }
+}
+
 </style>

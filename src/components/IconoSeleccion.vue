@@ -49,6 +49,8 @@ defineEmits(['seleccionar']);
   cursor: pointer;
   background: white;
   transition: all 0.2s ease;
+  padding: 10px; /* Margen interno para que el texto no toque el borde */
+  box-sizing: border-box;
 }
 
 .icono-principal:active {
@@ -61,7 +63,7 @@ defineEmits(['seleccionar']);
 }
 
 .icono-principal img {
-  width: 50px;
+  width: 40px;
   margin-bottom: 5px;
 }
 
@@ -69,9 +71,11 @@ defineEmits(['seleccionar']);
   font-size: 0.85rem;
   font-weight: bold;
   text-align: center;
+  word-wrap: break-word; /* Obliga a romper palabras gigantes si no caben */
+  width: 100%;
+  line-height: 1.1;
 }
 
-/* Clases dinámicas */
 .icono-principal.is-selected {
   background-color: black !important;
   color: white !important;
@@ -79,5 +83,23 @@ defineEmits(['seleccionar']);
 
 .icono-principal.is-selected img {
   filter: brightness(0) invert(1);
+}
+
+/* --- RESPONSIVE MÓVILES --- */
+@media (max-width: 768px) {
+  .categoria-wrapper {
+    width: 90px;
+  }
+  .icono-principal {
+    width: 95px;  
+    height: 95px;
+    padding: 8px;
+  }
+  .icono-principal img {
+    width: 30px; 
+  }
+  .icono-principal span {
+    font-size: 0.7rem; 
+  }
 }
 </style>
