@@ -95,7 +95,7 @@ const abrirLibroRevision = (planCompleto) => {
     />
 
 <ModoConcentracionView 
-      v-if="pantallaActual === 'modo-concentracion'" 
+      v-show="pantallaActual === 'modo-concentracion'" 
       :datos="datosPlanificacion"
       @ver-detalle="abrirLibroDetalle"
       @finalizar-plan="abrirLibroRevision"

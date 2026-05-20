@@ -53,8 +53,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-// 1. IMPORTAMOS EL NUEVO COMPONENTE
+import { ref, computed, onMounted, watch } from 'vue'
 import TarjetaReceta from './TarjetaReceta.vue'
 
 const props = defineProps({
@@ -63,42 +62,41 @@ const props = defineProps({
 
 const emit = defineEmits(['ver-detalle', 'finalizar-plan'])
 
-// BASE DE DATOS EXTENDIDA (Mantenida intacta como pediste)
+// BASE DE DATOS EXTENDIDA
 const baseDeDatosRecetas = [
   // --- DESAYUNOS ---
-  { id: 1, nombre: 'Pancakes de Avena', descripcion: 'Desayuno alto en proteínas ideal para antes o después de entrenar.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio' },
-  { id: 2, nombre: 'Huevos Revueltos con Pavo', descripcion: 'Mucha proteína y energía rápida para empezar el día con fuerza.', momento: 'desayuno', guardada: false, necesidad: 'ejercicio' },
-  { id: 3, nombre: 'Tortilla de Claras', descripcion: 'Opción ultraligera y proteica para definir musculatura.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio' },
-  { id: 4, nombre: 'Tostadas con Aguacate', descripcion: 'Grasas saludables perfectas para mantener el foco mental toda la mañana.', momento: 'desayuno', guardada: false, necesidad: 'concentracion' },
-  { id: 5, nombre: 'Batido de Matcha y Plátano', descripcion: 'Antioxidantes y energía sostenida sin el bajón del café tradicional.', momento: 'desayuno', guardada: true, necesidad: 'concentracion' },
-  { id: 6, nombre: 'Tostadas con Crema de Cacahuete', descripcion: 'Rico en fósforo y grasas buenas para el cerebro.', momento: 'desayuno', guardada: false, necesidad: 'concentracion' },
-  { id: 7, nombre: 'Yogur con Granola', descripcion: 'Un clásico económico, rápido de preparar y muy saciante.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar' },
-  { id: 8, nombre: 'Porridge de Avena y Manzana', descripcion: 'Ingredientes de despensa muy baratos que rinden para muchos días.', momento: 'desayuno', guardada: false, necesidad: 'ahorrar' },
-  { id: 9, nombre: 'Pan con Tomate y Aceite', descripcion: 'El desayuno mediterráneo por excelencia, rico y muy asequible.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar' },
+  { id: 1, nombre: 'Pancakes de Avena', descripcion: 'Desayuno alto en proteínas ideal para antes o después de entrenar.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
+  { id: 2, nombre: 'Huevos Revueltos con Pavo', descripcion: 'Mucha proteína y energía rápida para empezar el día con fuerza.', momento: 'desayuno', guardada: false, necesidad: 'ejercicio', trastos: 'pocos' },
+  { id: 3, nombre: 'Tortilla de Claras', descripcion: 'Opción ultraligera y proteica para definir musculatura.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
+  { id: 4, nombre: 'Tostadas con Aguacate', descripcion: 'Grasas saludables perfectas para mantener el foco mental toda la mañana.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 5, nombre: 'Batido de Matcha y Plátano', descripcion: 'Antioxidantes y energía sostenida sin el bajón del café tradicional.', momento: 'desayuno', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 6, nombre: 'Tostadas con Crema de Cacahuete', descripcion: 'Rico en fósforo y grasas buenas para el cerebro.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 7, nombre: 'Yogur con Granola', descripcion: 'Un clásico económico, rápido de preparar y muy saciante.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
+  { id: 8, nombre: 'Porridge de Avena y Manzana', descripcion: 'Ingredientes de despensa muy baratos que rinden para muchos días.', momento: 'desayuno', guardada: false, necesidad: 'ahorrar', trastos: 'pocos' },
+  { id: 9, nombre: 'Pan con Tomate y Aceite', descripcion: 'El desayuno mediterráneo por excelencia, rico y muy asequible.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
 
   // --- COMIDAS ---
-  { id: 10, nombre: 'Arroz con Pollo y Brócoli', descripcion: 'El plato definitivo para recuperación muscular. Carbohidratos y proteína limpia.', momento: 'comida', guardada: true, necesidad: 'ejercicio' },
-  { id: 11, nombre: 'Pasta Integral con Atún', descripcion: 'Recarga de glucógeno y proteínas. Perfecto para los días de entrenamiento pesado.', momento: 'comida', guardada: false, necesidad: 'ejercicio' },
-  { id: 12, nombre: 'Ternera con Boniato', descripcion: 'Hierro y carbohidratos de absorción lenta para máxima fuerza.', momento: 'comida', guardada: true, necesidad: 'ejercicio' },
-  { id: 13, nombre: 'Salmón al Horno', descripcion: 'Dosis masiva de Omega-3, el mejor aliado para largas sesiones de estudio o trabajo.', momento: 'comida', guardada: false, necesidad: 'concentracion' },
-  { id: 14, nombre: 'Ensalada de Quinoa y Nueces', descripcion: 'Superalimentos combinados para evitar la pesadez y el sueño después de comer.', momento: 'comida', guardada: true, necesidad: 'concentracion' },
-  { id: 15, nombre: 'Poke Bowl de Atún', descripcion: 'Comida fresca, ligera y rica en ácidos grasos para la memoria.', momento: 'comida', guardada: false, necesidad: 'concentracion' },
-  { id: 16, nombre: 'Lentejas Estofadas', descripcion: 'Nutrición espectacular a un precio ridículo. Rinde para varios tuppers.', momento: 'comida', guardada: true, necesidad: 'ahorrar' },
-  { id: 17, nombre: 'Macarrones con Tomate', descripcion: 'Un salvavidas de fin de mes. Fácil, rapidísimo y gusta a todo el mundo.', momento: 'comida', guardada: false, necesidad: 'ahorrar' },
-  { id: 18, nombre: 'Garbanzos con Espinacas', descripcion: 'Legumbres de bote salteadas. Nutritivo y cuida tu bolsillo.', momento: 'comida', guardada: true, necesidad: 'ahorrar' },
+  { id: 10, nombre: 'Arroz con Pollo y Brócoli', descripcion: 'El plato definitivo para recuperación muscular. Carbohidratos y proteína limpia.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'medios' },
+  { id: 11, nombre: 'Pasta Integral con Atún', descripcion: 'Recarga de glucógeno y proteínas. Perfecto para los días de entrenamiento pesado.', momento: 'comida', guardada: false, necesidad: 'ejercicio', trastos: 'pocos' },
+  { id: 12, nombre: 'Ternera con Boniato', descripcion: 'Hierro y carbohidratos de absorción lenta para máxima fuerza.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'muchos' },
+  { id: 13, nombre: 'Salmón al Horno', descripcion: 'Dosis masiva de Omega-3, el mejor aliado para largas sesiones de estudio o trabajo.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'medios' },
+  { id: 14, nombre: 'Ensalada de Quinoa y Nueces', descripcion: 'Superalimentos combinados para evitar la pesadez y el sueño después de comer.', momento: 'comida', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 15, nombre: 'Poke Bowl de Atún', descripcion: 'Comida fresca, ligera y rica en ácidos grasos para la memoria.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 16, nombre: 'Lentejas Estofadas', descripcion: 'Nutrición espectacular a un precio ridículo. Rinde para varios tuppers.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'medios' },
+  { id: 17, nombre: 'Macarrones con Tomate', descripcion: 'Un salvavidas de fin de mes. Fácil, rapidísimo y gusta a todo el mundo.', momento: 'comida', guardada: false, necesidad: 'ahorrar', trastos: 'muchos' },
+  { id: 18, nombre: 'Garbanzos con Espinacas', descripcion: 'Legumbres de bote salteadas. Nutritivo y cuida tu bolsillo.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
 
   // --- CENAS ---
-  { id: 19, nombre: 'Ensalada de Pollo Asado', descripcion: 'Cena ligera alta en proteína para alimentar el músculo mientras duermes.', momento: 'cena', guardada: true, necesidad: 'ejercicio' },
-  { id: 20, nombre: 'Merluza al Vapor', descripcion: 'Cero grasas pesadas, digestión rápida y proteína de alta calidad.', momento: 'cena', guardada: false, necesidad: 'ejercicio' },
-  { id: 21, nombre: 'Pechuga de Pavo a la Plancha', descripcion: 'Acompañada de espárragos. Simple y directo para tu dieta.', momento: 'cena', guardada: true, necesidad: 'ejercicio' },
-  { id: 22, nombre: 'Crema de Calabaza', descripcion: 'Cena muy suave que facilita el descanso nocturno y asienta las ideas del día.', momento: 'cena', guardada: true, necesidad: 'concentracion' },
-  { id: 23, nombre: 'Pescado Azul al Horno', descripcion: 'Sardinas o caballa. Un último empujón de grasas saludables antes de dormir.', momento: 'cena', guardada: false, necesidad: 'concentracion' },
-  { id: 24, nombre: 'Ensalada de Espinacas', descripcion: 'Rica en magnesio para calmar el sistema nervioso tras un día de máxima atención.', momento: 'cena', guardada: true, necesidad: 'concentracion' },
-  { id: 25, nombre: 'Tortilla Francesa', descripcion: 'Dos huevos y listo. La cena más socorrida, barata y rápida que existe.', momento: 'cena', guardada: false, necesidad: 'ahorrar' },
-  { id: 26, nombre: 'Sopa de Fideos', descripcion: 'Reconfortante, caliente e ideal para aprovechar caldo casero.', momento: 'cena', guardada: true, necesidad: 'ahorrar' },
-  { id: 27, nombre: 'Salteado de Verduras', descripcion: 'Aprovecha las verduras de temporada que estén en oferta en el súper.', momento: 'cena', guardada: false, necesidad: 'ahorrar' },
+  { id: 19, nombre: 'Ensalada de Pollo Asado', descripcion: 'Cena ligera alta en proteína para alimentar el músculo mientras duermes.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
+  { id: 20, nombre: 'Merluza al Vapor', descripcion: 'Cero grasas pesadas, digestión rápida y proteína de alta calidad.', momento: 'cena', guardada: false, necesidad: 'ejercicio', trastos: 'medios' },
+  { id: 21, nombre: 'Pechuga de Pavo a la Plancha', descripcion: 'Acompañada de espárragos. Simple y directo para tu dieta.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'medios' },
+  { id: 22, nombre: 'Crema de Calabaza', descripcion: 'Cena muy suave que facilita el descanso nocturno y asienta las ideas del día.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'muchos' },
+  { id: 23, nombre: 'Pescado Azul al Horno', descripcion: 'Sardinas o caballa. Un último empujón de grasas saludables antes de dormir.', momento: 'cena', guardada: false, necesidad: 'concentracion', trastos: 'medios' },
+  { id: 24, nombre: 'Ensalada de Espinacas', descripcion: 'Rica en magnesio para calmar el sistema nervioso tras un día de máxima atención.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
+  { id: 25, nombre: 'Tortilla Francesa', descripcion: 'Dos huevos y listo. La cena más socorrida, barata y rápida que existe.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'pocos' },
+  { id: 26, nombre: 'Sopa de Fideos', descripcion: 'Reconfortante, caliente e ideal para aprovechar caldo casero.', momento: 'cena', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
+  { id: 27, nombre: 'Salteado de Verduras', descripcion: 'Aprovecha las verduras de temporada que estén en oferta en el súper.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'medios' },
 ]
-
 
 // 2. ESTADOS
 const indiceMomentoActual = ref(0) 
@@ -112,11 +110,10 @@ const ordenCronologico = { desayuno: 1, comida: 2, cena: 3 }
 // Creamos una lista ordenada automáticamente basada en lo que eligió el usuario
 const momentosOrdenados = computed(() => {
   if (!props.datos?.momentos) return []
-  // Hacemos una copia del array y lo ordenamos restando los pesos
   return [...props.datos.momentos].sort((a, b) => ordenCronologico[a] - ordenCronologico[b])
 })
 
-//leemos de la lista ya ordenada, no de la original
+// leemos de la lista ya ordenada, no de la original
 const momentoActual = computed(() => {
   return momentosOrdenados.value[indiceMomentoActual.value] || 'comida'
 })
@@ -134,7 +131,7 @@ const totalFijadas = computed(() => {
   return tarjetasActuales.value.filter(t => t.fijada).length
 })
 
-// FUNCIONES LÓGICAS
+// 3. FUNCIONES LÓGICAS
 const inicializarTarjetas = () => {
   if (!props.datos?.dias) return
   
@@ -211,6 +208,11 @@ const confirmarSeleccion = () => {
     emit('finalizar-plan', historialSeleccionado.value)
   }
 }
+
+// WATCHER: Para reiniciar las tarjetas cada vez que cambian los datos del plan (necesidad, prioridad o días)
+watch(() => props.datos, () => {
+  inicializarTarjetas()
+}, { deep: true })
 
 onMounted(() => {
   inicializarTarjetas()

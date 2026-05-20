@@ -2,7 +2,15 @@
   <div class="tarjeta">
     <p class="dia-texto">{{ dia }}</p>
     
-    <div class="tarjeta-box" v-if="receta">
+    <div 
+      class="tarjeta-box" 
+      v-if="receta"
+      :class="{
+        'trastos-pocos': receta.trastos === 'pocos',
+        'trastos-medios': receta.trastos === 'medios',
+        'trastos-muchos': receta.trastos === 'muchos'
+      }"
+    >
       
       <div class="btn-guardar" @click="$emit('fijar')">
         <span class="icono-lazo" :class="{ 'fijado': fijada }">
@@ -18,17 +26,15 @@
         <h3>{{ receta.nombre }}</h3>
         <p>{{ receta.descripcion }}</p>
         <div class="ver-mas-container">
-          <span class="btn-ver-mas" @click="$emit('ver-detalle',receta)">Ver más ➔</span>
+          <span class="btn-ver-mas" @click="$emit('ver-detalle', receta)">Ver más ➔</span>
         </div>
       </div>
-      
 
     </div>
   </div>
 </template>
 
 <script setup>
-// Validación estricta de Props como marca la teoría (Parte 3, Pág 17)
 defineProps({
   dia: {
     type: String,
@@ -46,12 +52,10 @@ defineProps({
   }
 });
 
-// Definimos el evento que este hijo envía al padre
-defineEmits(['fijar','ver-detalle']);
+defineEmits(['fijar', 'ver-detalle']);
 </script>
 
 <style scoped>
-/* Todo el CSS exclusivo de la tarjeta se muda aquí */
 .tarjeta {
   flex: 0 0 280px; 
   display: flex;
@@ -74,6 +78,20 @@ defineEmits(['fijar','ver-detalle']);
   display: flex;
   flex-direction: column;
   height: 100%;
+  transition: background-color 0.3s ease;
+}
+
+/* TONOS PASTEL DE ALTA LEGIBILIDAD (Parte 5) */
+.trastos-pocos {
+  background-color: #e2f0d9 !important; /* Verde pastel suave */
+}
+
+.trastos-medios {
+  background-color: #fff3cd !important; /* Amarillo pastel suave */
+}
+
+.trastos-muchos {
+  background-color: #fce4e4 !important; /* Rojo pastel suave */
 }
 
 .btn-guardar {
@@ -98,7 +116,7 @@ defineEmits(['fijar','ver-detalle']);
 }
 
 .img-placeholder {
-  background-color: #f1c40f; 
+  background-color: rgba(0, 0, 0, 0.05); /* Cambiado a neutro para no chocar con los colores */
   height: 180px;
   width: 100%;
   display: flex;
@@ -116,10 +134,11 @@ defineEmits(['fijar','ver-detalle']);
 .info-receta h3 {
   margin: 0 0 10px 0;
   font-size: 1.2rem;
+  color: #1a1a1a;
 }
 
 .info-receta p {
-  color: #666;
+  color: #444; /* Un poco más oscuro para asegurar contraste sobre fondos de color */
   font-size: 0.9rem;
   line-height: 1.4;
   margin-bottom: 20px;
@@ -134,5 +153,6 @@ defineEmits(['fijar','ver-detalle']);
   font-size: 0.9rem;
   text-decoration: underline;
   cursor: pointer;
+  color: #1a1a1a;
 }
 </style>
