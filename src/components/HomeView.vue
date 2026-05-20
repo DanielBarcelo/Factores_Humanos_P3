@@ -1,5 +1,5 @@
 <script setup>
-// Cambiamos el evento genérico por dos específicos
+// Declaramos los eventos que vamos a disparar para avisarle al padre (App.vue) que cambie de vista
 const emit = defineEmits(['irRecetaRapida', 'irPlanificarMenu'])
 </script>
 
@@ -19,13 +19,27 @@ const emit = defineEmits(['irRecetaRapida', 'irPlanificarMenu'])
 
     <div class="carousel-window">
       <div class="carousel-track">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
-        <img src="../assets/plato1.jpg" alt="Plato">
+        
+        <div class="carousel-group">
+          <img src="../assets/plato1.jpg" alt="Plato">
+          <img src="../assets/plato2.jpg" alt="Plato">
+          <img src="../assets/plato3.jpg" alt="Plato">
+          <img src="../assets/plato4.jpg" alt="Plato">
+          <img src="../assets/plato5.jpg" alt="Plato">
+          <img src="../assets/plato6.jpg" alt="Plato">
+          <img src="../assets/plato7.jpg" alt="Plato">
+        </div>
+
+        <div class="carousel-group">
+          <img src="../assets/plato1.jpg" alt="Plato">
+          <img src="../assets/plato2.jpg" alt="Plato">
+          <img src="../assets/plato3.jpg" alt="Plato">
+          <img src="../assets/plato4.jpg" alt="Plato">
+          <img src="../assets/plato5.jpg" alt="Plato">
+          <img src="../assets/plato6.jpg" alt="Plato">
+          <img src="../assets/plato7.jpg" alt="Plato">
+        </div>
+
       </div>
     </div>
 
@@ -33,77 +47,77 @@ const emit = defineEmits(['irRecetaRapida', 'irPlanificarMenu'])
 </template>
 
 <style scoped>
-    .home-view {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 80vh;
-    }
+.home-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+  padding: 20px 0;
+}
 
-    /* 1. Hacemos el H1 más grande y quitamos su margen inferior */
-    h1 {
-    font-size: 3.5rem; /* Ajusta este número según prefieras */
-    margin-bottom: 0;  /* Quitamos el espacio de abajo del título */
-    font-weight: 800;  /* Opcional: para hacerlo más grueso como en el diseño */
-    }
+h1 {
+  font-size: 3.5rem;
+  margin-bottom: 0;
+  font-weight: 800;
+}
 
-    /* 2. Ajustamos el párrafo para que esté más cerca */
-    p {
-    color: #555555;
-    font-size: 1.2rem;
-    margin-top: 5px;   /* Un valor pequeño para que no pegue del todo pero esté cerca */
-    }
+p {
+  color: #555555;
+  font-size: 1.2rem;
+  margin-top: 5px;
+}
 
-    /* Esta es la clave para ponerlos en fila */
-    .buttons-container {
-    display: flex;         /* Activa flexbox para los hijos directos (los botones) */
-    flex-direction: row;   /* Los coloca en fila (es el valor por defecto) */
-    gap: 15px;             /* Crea un espacio de 15px entre el botón 1 y el 2 */
-    margin-top: 20px;      /* Separa el grupo de botones del texto de arriba */
-    }
+.buttons-container {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  margin-top: 20px;
+}
 
-    .btn-principal {
-    padding: 10px 20px;
-    cursor: pointer;
-    }
+.btn-principal {
+  padding: 10px 20px;
+  cursor: pointer;
+}
 
-    p {
-    color: #555555; /* Un gris oscuro estándar */
-    font-size: 1.1rem;
-    margin-top: 10px;
-    }
+.carousel-window {
+  width: 100%;
+  max-width: 100vw;
+  /* Escondemos lo que desborda para que no salga la barra de scroll horizontal en la web */
+  overflow: hidden;
+  margin-top: 50px;
+  background-color: transparent;
+}
 
-        .carousel-window {
-    width: 100%;
-    overflow: hidden; /* Corta las imágenes que salen de la pantalla */
-    margin-top: 50px;
-    background-color: transparent;
-    }
+.carousel-track {
+  display: flex;
+  /* Evitamos que los elementos se amontonen y forzamos a que ocupen el ancho total de las fotos */
+  width: max-content;
+  animation: scroll-infinito 50s linear infinite;  /* Velocidad de desplazamiento */
+}
 
-    .carousel-track {
-    display: flex;
-    width: max-content; /* Permite que la fila sea tan larga como las imágenes */
-    animation: scroll-infinito 20s linear infinite;
-    }
+.carousel-group {
+  display: flex;
+  gap: 20px; 
+  /* Ponemos este padding para dejar el mismo espacio entre el final de la copia y el inicio del original */
+  padding-right: 20px; 
+}
 
-    .carousel-track img {
-    width: 250px; /* Tamaño fijo para consistencia */
-    height: 350px;
-    object-fit: cover;
-    border-radius: 20px;
-    margin: 0 10px;
-    }
+.carousel-group img {
+  width: 250px;
+  height: 350px;
+  object-fit: cover;
+  border-radius: 20px;
+  flex-shrink: 0; 
+}
 
-    /* Definición de la animación */
-    @keyframes scroll-infinito {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        /* Desplaza exactamente la mitad del ancho total del track */
-        transform: translateX(-50%);
-    }
-    }
-
+/* Movemos el track justo hasta la mitad (-50%). Al ser las dos listas idénticas, vuelve al inicio sin que se note el salto */
+@keyframes scroll-infinito {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
 </style>
