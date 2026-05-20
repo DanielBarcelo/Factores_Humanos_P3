@@ -131,7 +131,7 @@ const toggleGuardar = () => {
 .header-contexto {
   margin-bottom: 20px;
   width: 100%;
-  max-width: 1000px;
+  max-width: 900px;
 }
 
 .navegacion-flechas {
@@ -147,6 +147,7 @@ const toggleGuardar = () => {
 .info-meta {
   font-weight: bold;
   font-size: 1.2rem;
+  text-align: center;
 }
 
 .btn-flecha {
@@ -155,16 +156,19 @@ const toggleGuardar = () => {
   font-size: 2rem;
   cursor: pointer;
 }
+
 .btn-flecha:disabled {
   opacity: 0.2;
   cursor: not-allowed;
 }
 
-/* El Libro y su contenido */
+/* El Libro y su contenido (PC) */
 .libro-wrapper {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: 1000px; /* Limita el tamaño máximo para no desvirtuar el fondo */
+  display: flex;
+  justify-content: center;
 }
 
 .libro-fondo-img {
@@ -180,20 +184,27 @@ const toggleGuardar = () => {
   width: 100%;
   height: 100%;
   display: flex;
-  padding: 6% 8%; /* Ajuste para que el texto caiga dentro de las páginas */
+  /* Ajuste de padding: Arriba 8%, Derecha/Izquierda 6%, Abajo 6% */
+  padding: 8% 6% 6% 6%; 
+  box-sizing: border-box;
 }
 
 .pagina {
   flex: 1;
   padding: 0 4%;
-  overflow-y: auto;
+  overflow-y: auto; /* CRÍTICO: Si el texto es muy largo, permite scroll dentro de la página */
+  scrollbar-width: none; /* Oculta la barra de scroll visualmente */
 }
 
-/* Estilos de texto manuscrito o limpio */
+.pagina::-webkit-scrollbar {
+  display: none;
+}
+
 .titulo-receta {
   font-size: 2.2rem;
   margin-bottom: 20px;
   color: #1a1a1a;
+  line-height: 1.2;
 }
 
 .subtitulo-seccion {
@@ -212,11 +223,10 @@ li {
   margin-bottom: 12px;
 }
 
-/* Botón de Chincheta Fijo */
 .btn-guardar-fijo {
   position: absolute;
-  top: 5%;
-  right: 12%;
+  top: 4%;
+  right: 8%;
   background: white;
   padding: 10px;
   border-radius: 5px;
@@ -227,5 +237,53 @@ li {
 
 .icono-chincheta {
   font-size: 1.5rem;
+}
+
+/* =========================================================
+   DISEÑO RESPONSIVE: MÓVILES Y TABLETS (< 950px)
+   Activamos el modo "documento vertical" mucho antes
+   para evitar el aplastamiento del libro en pantallas medianas.
+   ========================================================= */
+@media (max-width: 950px) {
+  .libro-fondo-img {
+    display: none; /* Ocultamos la imagen problemática */
+  }
+
+  .libro-wrapper {
+    background-color: #fff9ef;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2px solid #e0d4c3;
+    padding-bottom: 20px;
+    margin-top: 15px;
+  }
+
+  .contenido-paginas {
+    position: relative; /* Devuelve el contenido al flujo normal HTML */
+    flex-direction: column;
+    padding: 25px 20px;
+    gap: 30px;
+  }
+
+  .pagina {
+    overflow-y: visible;
+    padding: 0;
+  }
+
+  .titulo-receta {
+    font-size: 1.8rem;
+    text-align: left;
+    padding-right: 40px; /* Deja hueco para que la chincheta no pise el texto */
+  }
+
+  .btn-guardar-fijo {
+    top: -15px;
+    right: 15px;
+    border: 2px solid #e0d4c3;
+  }
+
+  .info-meta {
+    font-size: 0.95rem; /* Achica el texto de las flechas de navegación */
+  }
 }
 </style>

@@ -183,6 +183,7 @@ const verRecetas = () => {
   justify-content: center;
   gap: 60px;
   margin-bottom: 60px;
+  flex-wrap: wrap;
 }
 
 .prioridad-flex {
@@ -237,4 +238,15 @@ const verRecetas = () => {
   box-shadow: none;
   transform: none;
 }
+
+@media (max-width: 768px) {
+  .categorias-flex {
+    gap: 15px; 
+  }
+  .prioridad-flex {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
 </style>
