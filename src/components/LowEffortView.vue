@@ -73,13 +73,11 @@
 <script setup>
 import { ref, computed } from 'vue';
 
-// Importamos los assets en la parte superior para asegurarnos de que Vite gestione correctamente las rutas en producción
 import iconOllasVerde from '../assets/ollas_verde.png';
 import iconOllasAmarillo from '../assets/ollas_amarillo.png';
 import iconMarcapagina from '../assets/marcapagina.png';
 import iconMarcapaginaNegro from '../assets/marcapagina_negro.png';
 
-// Creamos un estado reactivo con ref(). Para acceder o modificar el array dentro del script necesitamos usar '.value'
 const recetas = ref([
   {
     nombre: 'Pollo al Tomate y Queso',
@@ -117,18 +115,14 @@ const recetas = ref([
   }
 ]);
 
-// Llevamos el control de la receta activa mediante un índice numérico reactivo
 const indiceActual = ref(0);
 
-// Usamos computed() para obtener de manera limpia la receta actual. Se recalcula automáticamente cada vez que cambia 'indiceActual'
 const recetaMostrada = computed(() => recetas.value[indiceActual.value]);
 
-// Cambiamos el índice para alternar entre las dos recetas disponibles (0 y 1)
 const recargarReceta = () => {
   indiceActual.value = indiceActual.value === 0 ? 1 : 0;
 };
 
-// Accedemos a la propiedad interna del objeto reactivo usando '.value' para invertir el booleano de guardado
 const toggleGuardarReceta = () => {
   recetaMostrada.value.guardada = !recetaMostrada.value.guardada;
 
@@ -148,7 +142,6 @@ const toggleGuardarReceta = () => {
 </script>
 
 <style scoped>
-/* Estilos en cascada (CSS) organizados de elementos globales a contenedores específicos */
 .low-effort-container {
   padding: 20px;
   display: flex;
@@ -185,7 +178,6 @@ const toggleGuardarReceta = () => {
   object-fit: contain;
 }
 
-/* Contenedor del Libro */
 .papel-wrapper {
   position: relative;
   display: flex;
@@ -201,7 +193,6 @@ const toggleGuardarReceta = () => {
   display: block;
 }
 
-/* Marcapáginas posicionado de forma absoluta respecto a su contenedor relativo */
 .marcapagina-icono {
   position: absolute;
   top: -2%; 
@@ -228,7 +219,6 @@ const toggleGuardarReceta = () => {
   box-sizing: border-box;
 }
 
-/* Distribución de las páginas utilizando porcentajes para asegurar el diseño responsivo sin frameworks */
 .columna {
   width: 50%; 
   display: flex;
@@ -252,7 +242,6 @@ const toggleGuardarReceta = () => {
   width: 100%;
 }
 
-/* Botón Recarga */
 .recarga-container {
   margin-top: 30px;
   display: flex;
@@ -288,46 +277,66 @@ const toggleGuardarReceta = () => {
   height: auto;
 }
 
-/* Usamos Media Queries para adaptar tipografías y proporciones según el ancho de pantalla del dispositivo */
-@media (max-width: 900px) {
-  .columna h3 {
-    font-size: 1.4rem;
-    margin-bottom: 8px;
+/* =========================================================
+   DISEÑO RESPONSIVE: MÓVILES Y TABLETS (< 950px)
+   ========================================================= */
+@media (max-width: 950px) {
+  .papel-img {
+    display: none; /* Ocultamos la imagen horizontal */
   }
-  .columna p {
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-  .txt-recarga {
-    font-size: 0.9rem;
-  }
-  .btn-recarga img {
-    width: 60px; 
-  }
-  .marcapagina-icono {
-    width: 40px; 
-  }
-}
 
-@media (max-width: 600px) {
+  .papel-wrapper {
+    background-color: #fff9ef; /* Fondo sólido crema */
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2px solid #e0d4c3;
+    padding-bottom: 20px;
+    margin-top: 15px;
+    width: 100%;
+    display: block; /* Permite que el contenedor crezca con el contenido */
+  }
+
+  .papel-contenido {
+    position: relative; /* CRÍTICO: Lo devuelve al flujo normal del HTML */
+    flex-direction: column; /* Apila las columnas una sobre otra */
+    height: auto; /* Se ajusta a lo que ocupe el texto */
+    padding: 20px 15px;
+  }
+
+  .columna {
+    width: 100%; /* CRÍTICO: Ocupa todo el ancho en vertical */
+    padding: 10px;
+    height: auto;
+  }
+
   .columna h3 {
-    font-size: 1.1rem;
-    margin-bottom: 5px;
+    font-size: 1.5rem;
+    margin-bottom: 10px;
+    text-align: left;
   }
+
   .columna p {
-    font-size: 0.7rem;
-    line-height: 1.2;
+    font-size: 1rem;
+    line-height: 1.5;
   }
-  .txt-recarga {
-    font-size: 0.75rem;
+
+  .titulo-receta {
+    font-size: 1.8rem;
+    text-align: left;
   }
-  .btn-recarga img {
+
+  .marcapagina-icono {
+    top: -15px;
+    right: 15px;
     width: 45px;
   }
-  .marcapagina-icono {
-    width: 30px; 
-    top: -3%;
-    right: 3%;
+
+  .btn-recarga img {
+    width: 70px; 
+  }
+
+  .txt-recarga {
+    font-size: 1rem;
   }
 }
 </style>
