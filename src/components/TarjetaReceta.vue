@@ -13,13 +13,16 @@
     >
       
       <div class="btn-guardar" @click="$emit('fijar')">
-        <span class="icono-lazo" :class="{ 'fijado': fijada }">
-          {{ fijada ? '⬛' : '⬜' }}
-        </span>
+        <img 
+          :src="fijada ? imgChinchetaNegra : imgChincheta" 
+          alt="Pin" 
+          class="icono-chincheta"
+          title= "Fijar receta para este día"
+        >
       </div>
       
-      <div class="img-placeholder">
-        <span>🍲</span>
+      <div class="img-receta-container">
+        <img :src="obtenerRutaImagen(receta.imagen)" :alt="receta.nombre" class="img-comida">
       </div>
 
       <div class="info-receta">
@@ -35,6 +38,10 @@
 </template>
 
 <script setup>
+// Importamos las imágenes de la chincheta (Requisito 2)
+import imgChincheta from '../assets/chincheta.png';
+import imgChinchetaNegra from '../assets/chincheta_negra.png';
+
 defineProps({
   dia: {
     type: String,
@@ -53,6 +60,12 @@ defineProps({
 });
 
 defineEmits(['fijar', 'ver-detalle']);
+
+// Función para cargar imágenes dinámicas de la base de datos (Requisito 1)
+const obtenerRutaImagen = (nombreArchivo) => {
+  // Soporte para Vite/Webpack. Asume que las fotos están en src/assets/
+  return new URL(`../assets/${nombreArchivo}`, import.meta.url).href;
+};
 </script>
 
 <style scoped>
@@ -81,17 +94,16 @@ defineEmits(['fijar', 'ver-detalle']);
   transition: background-color 0.3s ease;
 }
 
-/* TONOS PASTEL DE ALTA LEGIBILIDAD (Parte 5) */
 .trastos-pocos {
-  background-color: #e2f0d9 !important; /* Verde pastel suave */
+  background-color: #e2f0d9 !important; 
 }
 
 .trastos-medios {
-  background-color: #fff3cd !important; /* Amarillo pastel suave */
+  background-color: #fff3cd !important; 
 }
 
 .trastos-muchos {
-  background-color: #fce4e4 !important; /* Rojo pastel suave */
+  background-color: #fce4e4 !important; 
 }
 
 .btn-guardar {
@@ -99,29 +111,36 @@ defineEmits(['fijar', 'ver-detalle']);
   top: 0;
   left: 15px;
   background: white;
-  padding: 10px 10px 15px 10px;
+  padding: 8px 10px 12px 10px; /* Ajustado para las imágenes */
   border-bottom-left-radius: 5px;
   border-bottom-right-radius: 5px;
   cursor: pointer;
   z-index: 10;
   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-
-.icono-lazo {
-  font-size: 1.5rem;
-}
-
-.icono-lazo.fijado {
-  color: black;
-}
-
-.img-placeholder {
-  background-color: rgba(0, 0, 0, 0.05); /* Cambiado a neutro para no chocar con los colores */
-  height: 180px;
-  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Estilos para la imagen de la chincheta (Requisito 2) */
+.icono-chincheta {
+  width: 25px; /* Ajusta tamaño según necesites */
+  height: auto;
+}
+
+/* REQUISITO 1: Estilos para el contenedor de la imagen real */
+.img-receta-container {
+  background-color: rgba(0, 0, 0, 0.05); 
+  height: 180px;
+  width: 100%;
+  overflow: hidden; /* Corta si la imagen no es proporcional */
+}
+
+.img-comida {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Ajusta la foto cubriendo el área sin deformarse */
+  display: block;
 }
 
 .info-receta {
@@ -138,7 +157,7 @@ defineEmits(['fijar', 'ver-detalle']);
 }
 
 .info-receta p {
-  color: #444; /* Un poco más oscuro para asegurar contraste sobre fondos de color */
+  color: #444; 
   font-size: 0.9rem;
   line-height: 1.4;
   margin-bottom: 20px;

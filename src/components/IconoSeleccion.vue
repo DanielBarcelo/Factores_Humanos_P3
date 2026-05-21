@@ -5,14 +5,14 @@
       :class="{ 'is-selected': seleccionado }"
       @click="$emit('seleccionar', valor)"
     >
-      <img :src="`../assets/icon_${valor}.png`" :alt="valor">
+      <img :src="obtenerRutaImagen(valor)" :alt="valor">
       <span>{{ valor }}</span>
     </div>
   </div>
 </template>
 
 <script setup>
-// Validación de Props (
+// Registramos las variables que este componente hijo va a recibir desde el padre para poder pintar los datos
 defineProps({
   valor: {
     type: String,
@@ -25,8 +25,13 @@ defineProps({
   }
 });
 
-// Definimos el evento que este hijo envía al padre
 defineEmits(['seleccionar']);
+
+// Truco importante para los exámenes/entregas con Vite: como las rutas con string plano fallan en producción, 
+// usamos la API de URL nativa para mapear los assets dinámicamente según el string que nos llegue
+const obtenerRutaImagen = (nombre) => {
+  return new URL(`../assets/${nombre}.png`, import.meta.url).href;
+};
 </script>
 
 <style scoped>
@@ -49,7 +54,7 @@ defineEmits(['seleccionar']);
   cursor: pointer;
   background: white;
   transition: all 0.2s ease;
-  padding: 10px; /* Margen interno para que el texto no toque el borde */
+  padding: 10px; 
   box-sizing: border-box;
 }
 
@@ -71,7 +76,7 @@ defineEmits(['seleccionar']);
   font-size: 0.85rem;
   font-weight: bold;
   text-align: center;
-  word-wrap: break-word; /* Obliga a romper palabras gigantes si no caben */
+  word-wrap: break-word; 
   width: 100%;
   line-height: 1.1;
 }
@@ -81,11 +86,12 @@ defineEmits(['seleccionar']);
   color: white !important;
 }
 
+/* Con este filtro invertimos los colores del icono (de negro a blanco) cuando la burbuja pasa a estar activa */
 .icono-principal.is-selected img {
   filter: brightness(0) invert(1);
 }
 
-/* --- RESPONSIVE MÓVILES --- */
+/* Escalado para pantallas más estrechas usando las Media Queries explicadas en la práctica */
 @media (max-width: 768px) {
   .categoria-wrapper {
     width: 90px;
