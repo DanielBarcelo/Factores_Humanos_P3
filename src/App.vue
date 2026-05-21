@@ -6,6 +6,7 @@ import LowEffortView from './components/LowEffortView.vue'
 import PlanificarMenuView from './components/PlanificarMenuView.vue'
 import ModoConcentracionView from './components/ModoConcentracionView.vue'
 import LibroRecetasView from './components/LibroRecetasView.vue'
+import PerfilView from './components/PerfilView.vue'
 
 // Sistema manual de rutas: usamos un String reactivo para saber qué componente pintar
 const pantallaActual = ref('home')
@@ -54,6 +55,16 @@ const abrirLibroRevision = (planCompleto) => {
   modoLibro.value = 'revision';
   irAPantalla('libro-recetas');
 };
+
+// --- Guardar receta en localStorage ---
+const guardarReceta = (receta) => {
+  const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]')
+  const yaExiste = guardadas.some(r => r.nombre === receta.nombre)
+  if (!yaExiste) {
+    guardadas.push(receta)
+    localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas))
+  }
+}
 </script>
 
 <template>
@@ -69,8 +80,8 @@ const abrirLibroRevision = (planCompleto) => {
         </button>
       </div>
       <div class="nav-right">
-        <button class="nav-btn profile-btn">
-          <img src="./assets/user.png" alt="Usuario" class="nav-icon">
+        <button class="nav-btn profile-btn" @click="irAPantalla('perfil')">
+          <span>👤</span>
         </button>
       </div>
     </nav>
@@ -84,10 +95,14 @@ const abrirLibroRevision = (planCompleto) => {
     <RecetaRapidaView 
       v-if="pantallaActual === 'receta-rapida'" 
       @volver="volverAtras"
-      @ver-receta="irAPantalla('low-effort')" 
+      @ver-receta="irAPantalla('low-effort')"
+      @guardar-receta="guardarReceta"
     />
 
-    <LowEffortView v-if="pantallaActual === 'low-effort'" />
+    <LowEffortView
+      v-if="pantallaActual === 'low-effort'"
+      @guardar-receta="guardarReceta"
+    />
 
     <PlanificarMenuView 
       v-if="pantallaActual === 'planificar-menu'" 
@@ -108,6 +123,11 @@ const abrirLibroRevision = (planCompleto) => {
       :modo="modoLibro" 
       :plan-completo="planCompletoFinal"
       :datos-config="datosPlanificacion"
+      @guardar-receta="guardarReceta"
+    />
+
+    <PerfilView
+      v-if="pantallaActual === 'perfil'"
     />
 
   </div>

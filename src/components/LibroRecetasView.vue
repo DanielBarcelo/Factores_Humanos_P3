@@ -116,6 +116,19 @@ const anteriorReceta = () => {
 
 const toggleGuardar = () => {
   itemActual.value.receta.guardada = !itemActual.value.receta.guardada;
+
+  if (itemActual.value.receta.guardada) {
+    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
+    const yaExiste = guardadas.some(r => r.nombre === itemActual.value.receta.nombre);
+    if (!yaExiste) {
+      guardadas.push(itemActual.value.receta);
+      localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas));
+    }
+  } else {
+    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
+    const filtradas = guardadas.filter(r => r.nombre !== itemActual.value.receta.nombre);
+    localStorage.setItem('recetasGuardadas', JSON.stringify(filtradas));
+  }
 };
 </script>
 
