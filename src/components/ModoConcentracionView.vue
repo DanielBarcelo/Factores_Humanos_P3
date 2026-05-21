@@ -195,8 +195,22 @@ const refrescarRecetas = () => {
 }
 
 const toggleFijarTarjeta = (index) => {
-  if (!tarjetasActuales.value[index].receta) return 
+  if (!tarjetasActuales.value[index].receta) return
   tarjetasActuales.value[index].fijada = !tarjetasActuales.value[index].fijada
+
+  const receta = tarjetasActuales.value[index].receta
+  const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]')
+
+  if (tarjetasActuales.value[index].fijada) {
+    const yaExiste = guardadas.some(r => r.nombre === receta.nombre)
+    if (!yaExiste) {
+      guardadas.push(receta)
+      localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas))
+    }
+  } else {
+    const filtradas = guardadas.filter(r => r.nombre !== receta.nombre)
+    localStorage.setItem('recetasGuardadas', JSON.stringify(filtradas))
+  }
 }
 
 const confirmarSeleccion = () => {

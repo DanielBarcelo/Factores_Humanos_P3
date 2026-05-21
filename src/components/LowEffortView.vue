@@ -131,6 +131,19 @@ const recargarReceta = () => {
 // Accedemos a la propiedad interna del objeto reactivo usando '.value' para invertir el booleano de guardado
 const toggleGuardarReceta = () => {
   recetaMostrada.value.guardada = !recetaMostrada.value.guardada;
+
+  if (recetaMostrada.value.guardada) {
+    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
+    const yaExiste = guardadas.some(r => r.nombre === recetaMostrada.value.nombre);
+    if (!yaExiste) {
+      guardadas.push(recetaMostrada.value);
+      localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas));
+    }
+  } else {
+    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
+    const filtradas = guardadas.filter(r => r.nombre !== recetaMostrada.value.nombre);
+    localStorage.setItem('recetasGuardadas', JSON.stringify(filtradas));
+  }
 };
 </script>
 
