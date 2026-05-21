@@ -1,11 +1,15 @@
 <template>
   <div class="concentracion-container">
     
-    <header class="header-titulos">
-      <h1>¿Qué te parecen estas recetas?</h1>
-      <h2 class="subtitulo-momento">{{ momentoActual.charAt(0).toUpperCase() + momentoActual.slice(1) }}</h2>
+   <header class="header-titulos">
+      <h1>
+        ¿Qué te parecen estas recetas?
+        <br>
+        <span class="subtitulo-momento" style="font-size: 1.5rem; font-weight: bold; display: block; margin-top: 5px;">
+          {{ momentoActual.charAt(0).toUpperCase() + momentoActual.slice(1) }}
+        </span>
+      </h1>
     </header>
-
 <div class="carrusel-wrapper">
       <div class="carrusel-tarjetas">
         
@@ -23,8 +27,10 @@
             :dia="tarjeta.dia"
             :receta="tarjeta.receta"
             :fijada="tarjeta.fijada"
+            :guardada="tarjeta.guardada"
             @fijar="toggleFijarTarjeta(index)"
             @ver-detalle="$emit('ver-detalle', $event)"
+            @guardar-perfil="guardarEnPerfil(index)"
           />
         </div>
 
@@ -35,9 +41,9 @@
       
       <div class="control-item recarga-especial" @click="refrescarRecetas">
         <button class="btn-recarga-img">
-          <img src="../assets/boton_recarga.png" alt="Recargar">
+          <img src="../assets/boton_recarga.png" alt="Recargar" title="Mostrar otra selección de recetas para este momento del día">
         </button>
-        <span class="txt-control">¿No te han gustado?</span>
+        <span class="txt-control">Cambio</span>
       </div>
 
       <div 
@@ -46,9 +52,9 @@
         :class="{ 'desactivado': !botonConfirmarDesbloqueado }"
       >
         <button class="btn-circular check-btn">
-          <span>✔</span>
+          <img src="../assets/tick.png" alt="Confirmar" title="Confirmar selección de recetas para este momento del día">
         </button>
-        <span class="txt-control">Confirmar selección<br>de recetas</span>
+        <span class="txt-control">Confirmar </span>
       </div>
 
       <div class="control-item solo-texto">
@@ -69,7 +75,7 @@ const props = defineProps({
   datos: Object
 })
 
-const emit = defineEmits(['ver-detalle', 'finalizar-plan'])
+const emit = defineEmits(['ver-detalle', 'finalizar-plan', 'guardar-perfil'])
 
 // REQUISITO 1: BASE DE DATOS EXTENDIDA CON PROPIEDAD 'imagen'
 const baseDeDatosRecetas = [
@@ -144,7 +150,8 @@ const inicializarTarjetas = () => {
   tarjetasActuales.value = props.datos.dias.map(dia => ({
     dia: dia,
     receta: null,
-    fijada: false
+    fijada: false,
+    guardada: false
   }))
 
   indiceRotacion.value = 0
@@ -254,6 +261,25 @@ const soltarTarjeta = (event, indexDestino) => {
   arrastrandoIndex.value = null; 
 };
 
+const guardarEnPerfil = (index) => {
+  const receta = tarjetasActuales.value[index].receta
+  if (!receta) return
+
+  tarjetasActuales.value[index].guardada = !tarjetasActuales.value[index].guardada
+
+  const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]')
+  if (tarjetasActuales.value[index].guardada) {
+    const yaExiste = guardadas.some(r => r.nombre === receta.nombre)
+    if (!yaExiste) {
+      guardadas.push(receta)
+      localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas))
+    }
+  } else {
+    const filtradas = guardadas.filter(r => r.nombre !== receta.nombre)
+    localStorage.setItem('recetasGuardadas', JSON.stringify(filtradas))
+  }
+}
+
 watch(() => props.datos, () => {
   inicializarTarjetas()
 }, { deep: true })
@@ -360,6 +386,12 @@ onMounted(() => {
   background: black;
   border: none;
   color: white;
+}
+
+.btn-circular img {
+  width: 50%; /* Controla el tamaño del icono dentro del círculo */
+  height: auto;
+  object-fit: contain;
 }
 
 .btn-circular span {

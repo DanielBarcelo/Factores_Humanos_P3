@@ -1,30 +1,55 @@
 <template>
   <div class="libro-view-container">
     
-    <header class="header-contexto" v-if="modo === 'revision'">
+    <header class="header-contexto" v-if="modo === 'revision' && itemActual">
       <div class="navegacion-flechas">
         <button @click="anteriorReceta" :disabled="indiceActual === 0" class="btn-flecha">⬅</button>
         
         <div class="info-meta">
           <span class="txt-dia">{{ itemActual.dia }}</span>
           <span class="txt-separador">|</span>
-          <span class="txt-momento">{{ itemActual.momento.toUpperCase() }}</span>
+          <span class="txt-momento">{{ itemActual.momento?.toUpperCase() }}</span>
         </div>
 
         <button @click="siguienteReceta" :disabled="indiceActual === listaCronologica.length - 1" class="btn-flecha">➡</button>
       </div>
     </header>
 
-    <div class="libro-wrapper">
+    <div class="header-content" v-if="itemActual?.receta">
+      <h1 class="titulo-receta">{{ itemActual.receta.nombre }}</h1>
+      <div class="iconos-header">
+        <img 
+          src="../assets/ollas_verde.png" 
+          alt="Icono Trastos" 
+          title="Trastos necesarios para la receta:
+🟢 1 trasto
+🟡 2 trastos
+🔴 3 o más trastos"
+        >
+        <img 
+          src="../assets/ingredientes_verde.png" 
+          alt="Icono Ingredientes" 
+          title="Complejidad de los ingredientes:
+🟢 Ingredientes básicos y fáciles de encontrar
+🟡 Cantidad o variedad moderada
+🔴 Muchos ingredientes o ingredientes más especiales"
+        >
+      </div>
+    </div>
+    
+    <div class="libro-wrapper" v-if="itemActual?.receta">
       <img src="../assets/libro.png" alt="Libro" class="libro-fondo-img">
       
-      <div class="btn-guardar-fijo" @click="toggleGuardar">
-        <span class="icono-chincheta">{{ itemActual.receta.guardada ? '⬛' : '⬜' }}</span>
-      </div>
+      <img
+        :src="itemActual.receta.guardada ? iconMarcapaginaNegro : iconMarcapagina"
+        alt="Guardar receta"
+        class="marcapagina-icono"
+        @click="toggleGuardar"
+        title="Guardar receta"
+      >
 
       <div class="contenido-paginas">
         <div class="pagina izquierda">
-          <h1 class="titulo-receta">{{ itemActual.receta.nombre }}</h1>
           <h2 class="subtitulo-seccion">Ingredientes</h2>
           <ul class="lista-ingredientes">
             <li>350g de tomate frito</li>
@@ -54,13 +79,27 @@
 
 <script setup>
 import { ref, computed } from 'vue';
+import iconMarcapagina from '../assets/marcapagina.png';
+import iconMarcapaginaNegro from '../assets/marcapagina_negro.png';
 
-// PROPS con validación estricta (Parte 3, pág 17)
+// PROPS con validación y valores por defecto seguros
 const props = defineProps({
-  receta: Object,         // Para el modo "Ver más"
-  modo: String,           // 'detalle' o 'revision'
-  planCompleto: Array,    // El historialSeleccionado de App.vue
-  datosConfig: Object     // Para saber el orden de los días
+  receta: {
+    type: Object,
+    default: () => ({ nombre: '', guardada: false, iconoOlla: '' })
+  },
+  modo: {
+    type: String,
+    default: 'detalle'
+  },
+  planCompleto: {
+    type: Array,
+    default: () => []
+  },
+  datosConfig: {
+    type: Object,
+    default: () => ({ dias: [] })
+  }
 });
 
 const indiceActual = ref(0);
@@ -72,17 +111,15 @@ const listaCronologica = computed(() => {
   const ordenMomentos = { desayuno: 1, comida: 2, cena: 3 };
   let lista = [];
 
-  // 1. Extraemos todos los días del plan
   const diasUnicos = props.datosConfig?.dias || [];
 
-  // 2. Por cada día, buscamos sus momentos en orden
   diasUnicos.forEach(dia => {
-    // Ordenamos los momentos que el usuario eligió
-    const momentosOrdenados = [...props.planCompleto].sort((a, b) => ordenMomentos[a.momento] - ordenMomentos[b.momento]);
+    const momentosOrdenados = [...props.planCompleto].sort((a, b) => {
+      return (ordenMomentos[a.momento] || 0) - (ordenMomentos[b.momento] || 0);
+    });
     
     momentosOrdenados.forEach(bloque => {
-      // Buscamos la receta que se eligió para este día concreto en este momento
-      const seleccion = bloque.recetasElegidas.find(r => r.dia === dia);
+      const seleccion = bloque.recetasElegidas?.find(r => r.dia === dia);
       if (seleccion) {
         lista.push({
           dia: dia,
@@ -99,7 +136,7 @@ const listaCronologica = computed(() => {
 // Getter de la receta que se está mostrando ahora
 const itemActual = computed(() => {
   if (props.modo === 'revision') {
-    return listaCronologica.value[indiceActual.value];
+    return listaCronologica.value[indiceActual.value] || { receta: props.receta, dia: '', momento: '' };
   } else {
     return { receta: props.receta, dia: '', momento: '' };
   }
@@ -114,21 +151,24 @@ const anteriorReceta = () => {
   if (indiceActual.value > 0) indiceActual.value--;
 };
 
+// Guardar / Eliminar de LocalStorage
 const toggleGuardar = () => {
+  if (!itemActual.value?.receta) return;
+  
   itemActual.value.receta.guardada = !itemActual.value.receta.guardada;
+  const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
 
   if (itemActual.value.receta.guardada) {
-    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
     const yaExiste = guardadas.some(r => r.nombre === itemActual.value.receta.nombre);
     if (!yaExiste) {
       guardadas.push(itemActual.value.receta);
-      localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas));
     }
   } else {
-    const guardadas = JSON.parse(localStorage.getItem('recetasGuardadas') || '[]');
-    const filtradas = guardadas.filter(r => r.nombre !== itemActual.value.receta.nombre);
-    localStorage.setItem('recetasGuardadas', JSON.stringify(filtradas));
+    const posicion = guardadas.findIndex(r => r.nombre === itemActual.value.receta.nombre);
+    if (posicion !== -1) guardadas.splice(posicion, 1);
   }
+  
+  localStorage.setItem('recetasGuardadas', JSON.stringify(guardadas));
 };
 </script>
 
@@ -138,6 +178,8 @@ const toggleGuardar = () => {
   flex-direction: column;
   align-items: center;
   padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* Encabezado de Navegación */
@@ -173,6 +215,16 @@ const toggleGuardar = () => {
 .btn-flecha:disabled {
   opacity: 0.2;
   cursor: not-allowed;
+}
+
+/* Contenedor del título e iconos alineados */
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 900px;
+  margin-bottom: 15px;
 }
 
 /* El Libro y su contenido (PC) */
@@ -215,9 +267,13 @@ const toggleGuardar = () => {
 
 .titulo-receta {
   font-size: 2.2rem;
-  margin-bottom: 20px;
-  color: #1a1a1a;
-  line-height: 1.2;
+  font-weight: bold;
+}
+
+.iconos-header img {
+  width: 35px;
+  height: auto;
+  margin-left: 10px;
 }
 
 .subtitulo-seccion {
@@ -225,6 +281,7 @@ const toggleGuardar = () => {
   border-bottom: 1px solid rgba(0,0,0,0.1);
   padding-bottom: 5px;
   margin-bottom: 15px;
+  text-align: center;
 }
 
 .lista-ingredientes, .lista-pasos {
@@ -236,20 +293,19 @@ li {
   margin-bottom: 12px;
 }
 
-.btn-guardar-fijo {
+.marcapagina-icono {
   position: absolute;
-  top: 4%;
-  right: 8%;
-  background: white;
-  padding: 10px;
-  border-radius: 5px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  top: 1%;
+  right: 9%;
+  width: 50px;
+  height: auto;
   cursor: pointer;
   z-index: 10;
+  transition: transform 0.2s;
 }
 
-.icono-chincheta {
-  font-size: 1.5rem;
+.marcapagina-icono:hover {
+  transform: scale(1.1);
 }
 
 /* =========================================================
@@ -269,6 +325,7 @@ li {
     border: 2px solid #e0d4c3;
     padding-bottom: 20px;
     margin-top: 15px;
+    width: 100%;
   }
 
   .contenido-paginas {
@@ -276,6 +333,7 @@ li {
     flex-direction: column;
     padding: 25px 20px;
     gap: 30px;
+    height: auto;
   }
 
   .pagina {
@@ -286,13 +344,12 @@ li {
   .titulo-receta {
     font-size: 1.8rem;
     text-align: left;
-    padding-right: 40px; /* Deja hueco para que la chincheta no pise el texto */
   }
 
-  .btn-guardar-fijo {
-    top: -15px;
+  .marcapagina-icono {
+    top: 15px;
     right: 15px;
-    border: 2px solid #e0d4c3;
+    width: 40px;
   }
 
   .info-meta {
