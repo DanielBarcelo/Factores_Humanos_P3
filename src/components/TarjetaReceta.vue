@@ -79,7 +79,6 @@ defineProps({
 
 // Función para cargar imágenes dinámicas de la base de datos (Requisito 1)
 const obtenerRutaImagen = (nombreArchivo) => {
-  // Soporte para Vite/Webpack. Asume que las fotos están en src/assets/
   return new URL(`../assets/${nombreArchivo}`, import.meta.url).href;
 };
 </script>
@@ -138,7 +137,6 @@ const obtenerRutaImagen = (nombreArchivo) => {
   justify-content: center;
 }
 
-/* Estilos para la imagen de la chincheta (Requisito 2) */
 .icono-chincheta {
   width: 25px; /* Ajusta tamaño según necesites */
   height: auto;

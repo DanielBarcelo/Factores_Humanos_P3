@@ -148,7 +148,6 @@ const toggleGuardarReceta = () => {
 </script>
 
 <style scoped>
-/* Estilos en cascada (CSS) organizados de elementos globales a contenedores específicos */
 .low-effort-container {
   padding: 20px;
   display: flex;
@@ -228,7 +227,6 @@ const toggleGuardarReceta = () => {
   box-sizing: border-box;
 }
 
-/* Distribución de las páginas utilizando porcentajes para asegurar el diseño responsivo sin frameworks */
 .columna {
   width: 50%; 
   display: flex;
@@ -288,7 +286,6 @@ const toggleGuardarReceta = () => {
   height: auto;
 }
 
-/* Usamos Media Queries para adaptar tipografías y proporciones según el ancho de pantalla del dispositivo */
 @media (max-width: 900px) {
   .columna h3 {
     font-size: 1.4rem;

@@ -27,8 +27,6 @@ defineProps({
 
 defineEmits(['seleccionar']);
 
-// Truco importante para los exámenes/entregas con Vite: como las rutas con string plano fallan en producción, 
-// usamos la API de URL nativa para mapear los assets dinámicamente según el string que nos llegue
 const obtenerRutaImagen = (nombre) => {
   return new URL(`../assets/${nombre}.png`, import.meta.url).href;
 };
