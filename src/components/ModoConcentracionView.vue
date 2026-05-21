@@ -277,19 +277,39 @@ onMounted(() => {
 /* ZONA DEL CARRUSEL DE TARJETAS */
 .carrusel-wrapper {
   width: 100%;
-  padding-left: 5%;
+  max-width: 100vw;
+  overflow: hidden; 
 }
 
 .carrusel-tarjetas {
   display: flex;
+  flex-wrap: nowrap; 
   gap: 20px;
-  overflow-x: auto;
-  padding-bottom: 20px;
+  overflow-x: auto; 
+  padding-bottom: 15px; 
+  padding-left: 5%; 
   padding-right: 5%;
-  scrollbar-width: none; 
+  -webkit-overflow-scrolling: touch; 
 }
+
+/* Estilos del slider */
 .carrusel-tarjetas::-webkit-scrollbar {
-  display: none; 
+  height: 8px; 
+}
+
+.carrusel-tarjetas::-webkit-scrollbar-track {
+  background: #f1f1f1; 
+  border-radius: 10px;
+  margin: 0 5%; 
+}
+
+.carrusel-tarjetas::-webkit-scrollbar-thumb {
+  background: #c1c1c1; 
+  border-radius: 10px;
+}
+
+.carrusel-tarjetas::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8; 
 }
 
 /* CONTROLES INFERIORES */
