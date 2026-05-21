@@ -74,13 +74,11 @@ import BotonPrioridad from './BotonPrioridad.vue';
 
 const emit = defineEmits(['ver-recetas']);
 
-// ESTADOS CENTRALIZADOS (Single Source of Truth)
 const necesidadSeleccionada = ref('ejercicio'); 
 const momentosSeleccionados = ref(new Set());    
 const prioridad = ref('propias');
 const diasSeleccionados = ref([]); 
 
-// LÓGICA DE SELECCIÓN (Modificada por los eventos de los hijos)
 const seleccionarNecesidad = (tipo) => {
   necesidadSeleccionada.value = tipo;
 };
@@ -106,7 +104,6 @@ const toggleDia = (day) => {
   diasSeleccionados.value = fechasActuales; 
 };
 
-// Computed Properties (Parte 4, Pág 10)
 const botonVerDisabled = computed(() => {
   const hayDias = diasSeleccionados.value.length > 0;
   return momentosSeleccionados.value.size === 0 || !hayDias;
@@ -142,9 +139,6 @@ const verRecetas = () => {
 </script>
 
 <style scoped>
-/* Los estilos del Layout General se quedan aquí, 
-   pero hemos delegado el CSS de los botones a sus componentes hijos */
-
 .planificar-menu {
   padding: 20px;
   display: flex;

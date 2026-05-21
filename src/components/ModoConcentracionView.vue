@@ -77,7 +77,6 @@ const props = defineProps({
 
 const emit = defineEmits(['ver-detalle', 'finalizar-plan', 'guardar-perfil'])
 
-// REQUISITO 1: BASE DE DATOS EXTENDIDA CON PROPIEDAD 'imagen'
 const baseDeDatosRecetas = [
   // --- DESAYUNOS ---
   { id: 1, nombre: 'Pancakes de Avena', imagen: 'pancakes.jpg', descripcion: 'Desayuno alto en proteínas ideal para antes o después de entrenar.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
@@ -113,7 +112,7 @@ const baseDeDatosRecetas = [
   { id: 27, nombre: 'Salteado de Verduras', imagen: 'salteado_verduras.jpg', descripcion: 'Aprovecha las verduras de temporada que estén en oferta en el súper.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'medios' },
 ]
 
-// 2. ESTADOS
+// ESTADOS
 const indiceMomentoActual = ref(0) 
 const tarjetasActuales = ref([])     
 const historialSeleccionado = ref([]) 
@@ -143,7 +142,7 @@ const totalFijadas = computed(() => {
   return tarjetasActuales.value.filter(t => t.fijada).length
 })
 
-// 3. FUNCIONES LÓGICAS
+// FUNCIONES LÓGICAS
 const inicializarTarjetas = () => {
   if (!props.datos?.dias) return
   
@@ -417,7 +416,6 @@ onMounted(() => {
   font-size: 2rem;
 }
 
-/* ESTILOS REQUISITO 3: Botón de recarga especial (imagen + rotación hover) */
 .recarga-especial {
   justify-content: flex-end; /* Alinea el texto abajo */
 }

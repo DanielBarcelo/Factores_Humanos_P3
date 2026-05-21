@@ -104,7 +104,7 @@ const props = defineProps({
 
 const indiceActual = ref(0);
 
-// LÓGICA CRONOLÓGICA: Ordena por Día y luego por Momento
+// Ordena por Día y luego por Momento
 const listaCronologica = computed(() => {
   if (props.modo !== 'revision') return [];
 
@@ -227,11 +227,11 @@ const toggleGuardar = () => {
   margin-bottom: 15px;
 }
 
-/* El Libro y su contenido (PC) */
+/* El Libro y su contenido  */
 .libro-wrapper {
   position: relative;
   width: 100%;
-  max-width: 1000px; /* Limita el tamaño máximo para no desvirtuar el fondo */
+  max-width: 1000px;
   display: flex;
   justify-content: center;
 }
@@ -249,7 +249,6 @@ const toggleGuardar = () => {
   width: 100%;
   height: 100%;
   display: flex;
-  /* Ajuste de padding: Arriba 8%, Derecha/Izquierda 6%, Abajo 6% */
   padding: 8% 6% 6% 6%; 
   box-sizing: border-box;
 }
@@ -257,8 +256,8 @@ const toggleGuardar = () => {
 .pagina {
   flex: 1;
   padding: 0 4%;
-  overflow-y: auto; /* CRÍTICO: Si el texto es muy largo, permite scroll dentro de la página */
-  scrollbar-width: none; /* Oculta la barra de scroll visualmente */
+  overflow-y: auto; 
+  scrollbar-width: none; 
 }
 
 .pagina::-webkit-scrollbar {
@@ -308,11 +307,6 @@ li {
   transform: scale(1.1);
 }
 
-/* =========================================================
-   DISEÑO RESPONSIVE: MÓVILES Y TABLETS (< 950px)
-   Activamos el modo "documento vertical" mucho antes
-   para evitar el aplastamiento del libro en pantallas medianas.
-   ========================================================= */
 @media (max-width: 950px) {
   .libro-fondo-img {
     display: none; /* Ocultamos la imagen problemática */
@@ -353,7 +347,7 @@ li {
   }
 
   .info-meta {
-    font-size: 0.95rem; /* Achica el texto de las flechas de navegación */
+    font-size: 0.95rem; 
   }
 }
 </style>
