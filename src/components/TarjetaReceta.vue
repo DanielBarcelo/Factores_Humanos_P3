@@ -12,6 +12,7 @@
       }"
     >
       
+      <!-- Chincheta: fija la tarjeta -->
       <div class="btn-guardar" @click="$emit('fijar')">
         <img 
           :src="fijada ? imgChinchetaNegra : imgChincheta" 
@@ -20,6 +21,15 @@
           title= "Fijar receta para este día"
         >
       </div>
+
+      <!-- Marcapáginas: guarda en perfil -->
+      <img
+        :src="guardada ? iconMarcapaginaNegro : iconMarcapagina"
+        alt="Guardar en perfil"
+        class="marcapagina-tarjeta"
+        @click.stop="$emit('guardar-perfil')"
+        title="Guardar en perfil"
+      >
       
       <div class="img-receta-container">
         <img :src="obtenerRutaImagen(receta.imagen)" :alt="receta.nombre" class="img-comida">
@@ -38,9 +48,12 @@
 </template>
 
 <script setup>
-// Importamos las imágenes de la chincheta (Requisito 2)
 import imgChincheta from '../assets/chincheta.png';
 import imgChinchetaNegra from '../assets/chincheta_negra.png';
+import iconMarcapagina from '../assets/marcapagina.png'
+import iconMarcapaginaNegro from '../assets/marcapagina_negro.png'
+
+defineEmits(['fijar', 'ver-detalle', 'guardar-perfil'])
 
 defineProps({
   dia: {
@@ -56,10 +69,13 @@ defineProps({
     type: Boolean,
     required: true,
     default: false
+  },
+  guardada: {
+    type: Boolean,
+    required: false,
+    default: false
   }
 });
-
-defineEmits(['fijar', 'ver-detalle']);
 
 // Función para cargar imágenes dinámicas de la base de datos (Requisito 1)
 const obtenerRutaImagen = (nombreArchivo) => {
@@ -95,15 +111,15 @@ const obtenerRutaImagen = (nombreArchivo) => {
 }
 
 .trastos-pocos {
-  background-color: #e2f0d9 !important; 
+  background-color: #e2f0d9 !important;
 }
 
 .trastos-medios {
-  background-color: #fff3cd !important; 
+  background-color: #fff3cd !important;
 }
 
 .trastos-muchos {
-  background-color: #fce4e4 !important; 
+  background-color: #fce4e4 !important;
 }
 
 .btn-guardar {
@@ -128,7 +144,21 @@ const obtenerRutaImagen = (nombreArchivo) => {
   height: auto;
 }
 
-/* REQUISITO 1: Estilos para el contenedor de la imagen real */
+.marcapagina-tarjeta {
+  position: absolute;
+  top: -2%;
+  right: 10px;
+  width: 35px;
+  height: auto;
+  cursor: pointer;
+  z-index: 10;
+  transition: transform 0.2s;
+}
+
+.marcapagina-tarjeta:hover {
+  transform: scale(1.1);
+}
+
 .img-receta-container {
   background-color: rgba(0, 0, 0, 0.05); 
   height: 180px;
@@ -157,7 +187,7 @@ const obtenerRutaImagen = (nombreArchivo) => {
 }
 
 .info-receta p {
-  color: #444; 
+  color: #444;
   font-size: 0.9rem;
   line-height: 1.4;
   margin-bottom: 20px;
