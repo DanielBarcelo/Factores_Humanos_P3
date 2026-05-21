@@ -81,7 +81,7 @@ const guardarReceta = (receta) => {
       </div>
       <div class="nav-right">
         <button class="nav-btn profile-btn" @click="irAPantalla('perfil')">
-          <span>👤</span>
+          <img src="./assets/user.png" alt="Usuario" class="nav-icon"> 
         </button>
       </div>
     </nav>
