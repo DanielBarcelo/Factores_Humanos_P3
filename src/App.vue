@@ -7,21 +7,24 @@ import PlanificarMenuView from './components/PlanificarMenuView.vue'
 import ModoConcentracionView from './components/ModoConcentracionView.vue'
 import LibroRecetasView from './components/LibroRecetasView.vue'
 
+// Sistema manual de rutas: usamos un String reactivo para saber qué componente pintar
 const pantallaActual = ref('home')
+// Usamos un array como pila para guardar el orden de las pantallas y poder volver atrás
 const historial = ref(['home'])
 
 const datosPlanificacion = ref(null)
 
-// Variables para el Libro de Recetas
 const recetaSeleccionada = ref(null)
 const modoLibro = ref('detalle') 
-const planCompletoFinal = ref([]) // Guardará el menú entero de toda la semana
+const planCompletoFinal = ref([])
 
+// Para cambiar de pantalla, metemos el nuevo nombre en el String y lo sumamos al historial
 const irAPantalla = (nombre) => {
   pantallaActual.value = nombre
   historial.value.push(nombre)
 }
 
+// Sacamos el último elemento del array para regresar a la pantalla inmediatamente anterior
 const volverAtras = () => {
   if (historial.value.length > 1) {
     historial.value.pop() 
@@ -29,6 +32,7 @@ const volverAtras = () => {
   }
 }
 
+// Vaciamos el historial y lo reiniciamos para evitar acumulaciones raras al ir a inicio
 const irAHome = () => {
   pantallaActual.value = 'home'
   historial.value = ['home']
@@ -39,7 +43,6 @@ const irAConcentracionConDatos = (datosRecibidos) => {
   irAPantalla('modo-concentracion')         
 }
 
-// NUEVO: Funciones para abrir el libro en sus dos modos
 const abrirLibroDetalle = (receta) => {
   recetaSeleccionada.value = receta;
   modoLibro.value = 'detalle';
@@ -55,25 +58,23 @@ const abrirLibroRevision = (planCompleto) => {
 
 <template>
   <div id="app-container">
-    <!-- BARRA DE NAVEGACIÓN (Solo si NO es home) -->
     <nav v-if="pantallaActual !== 'home'" class="navbar-global">
       <div class="nav-left">
         <button @click="volverAtras" class="nav-btn">
-          <i class="fas fa-arrow-left"></i> <!-- Usando FontAwesome o texto -->
+          <i class="fas fa-arrow-left"></i> 
           <span>←</span>
         </button>
         <button @click="irAHome" class="nav-btn">
-          <span>🏠</span>
+          <img src="./assets/home.png" alt="Home" class="nav-icon">
         </button>
       </div>
       <div class="nav-right">
         <button class="nav-btn profile-btn">
-          <span>👤</span>
+          <img src="./assets/user.png" alt="Usuario" class="nav-icon">
         </button>
       </div>
     </nav>
 
-    <!-- VISTAS -->
     <HomeView 
       v-if="pantallaActual === 'home'" 
       @irRecetaRapida="irAPantalla('receta-rapida')" 
@@ -94,7 +95,7 @@ const abrirLibroRevision = (planCompleto) => {
       @ver-recetas="irAConcentracionConDatos" 
     />
 
-<ModoConcentracionView 
+    <ModoConcentracionView 
       v-show="pantallaActual === 'modo-concentracion'" 
       :datos="datosPlanificacion"
       @ver-detalle="abrirLibroDetalle"
@@ -116,7 +117,7 @@ const abrirLibroRevision = (planCompleto) => {
 body {
   margin: 0;
   font-family: sans-serif;
-  background-color: #fdf6e9; /* El color crema de tu imagen */
+  background-color: #fdf6e9; 
 }
 
 .navbar-global {
@@ -146,7 +147,16 @@ body {
   font-size: 1.2rem;
 }
 
-.profile-btn {
-  /* Estilo específico si lo necesitas */
+.nav-icon {
+  width: 24px;  
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

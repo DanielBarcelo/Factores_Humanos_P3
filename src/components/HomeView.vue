@@ -9,10 +9,19 @@ const emit = defineEmits(['irRecetaRapida', 'irPlanificarMenu'])
     <p>¿Qué quieres hacer hoy?</p>
     
     <div class="buttons-container">
-      <button @click="emit('irRecetaRapida')" class="btn btn-black btn-principal">
+      <button
+        @click="emit('irRecetaRapida')"
+        class="btn btn-black btn-principal"
+        title="Genera una receta con tus ingredientes disponibles"
+      >
         Receta rápida
       </button>
-      <button @click="emit('irPlanificarMenu')" class="btn btn-white btn-principal">
+
+      <button
+        @click="emit('irPlanificarMenu')"
+        class="btn btn-white btn-principal"
+        title="Organiza tus comidas para varios días"
+      >
         Planificar menú
       </button>
     </div>

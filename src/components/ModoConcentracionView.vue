@@ -52,7 +52,7 @@
       </div>
 
       <div class="control-item solo-texto">
-        <span class="txt-control" style="margin-bottom: 5px;">Recetas fijadas<br>(contador)</span>
+        <span class="txt-control" style="margin-bottom: 5px;">Recetas fijadas<br></span>
         <div class="contador-badge">{{ totalFijadas }}</div>
       </div>
 

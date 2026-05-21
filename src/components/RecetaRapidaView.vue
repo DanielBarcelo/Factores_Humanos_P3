@@ -39,10 +39,10 @@
               <span>{{ selecciones.verdura ? selecciones.verdura : 'Verdura' }}</span>
             </div>
             <div class="sub-burbujas">
-              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Zanahoria' }" @click="seleccionar('verdura', 'Zanahoria')"><img src="../assets/zanahoria.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Pimiento' }" @click="seleccionar('verdura', 'Pimiento')"><img src="../assets/pimiento.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Tomate' }" @click="seleccionar('verdura', 'Tomate')"><img src="../assets/tomate.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Otros' }" @click="seleccionar('verdura', 'Otros')"><img src="../assets/otros.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Zanahoria' }" @click="seleccionar('verdura', 'Zanahoria')"><img src="../assets/zanahoria.png"title="Zanahoria" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Pimiento' }" @click="seleccionar('verdura', 'Pimiento')"><img src="../assets/pimiento.png" title="Pimiento" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Tomate' }" @click="seleccionar('verdura', 'Tomate')"><img src="../assets/tomate.png" title="Tomate" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.verdura === 'Otros' }" @click="seleccionar('verdura', 'Otros')"><img src="../assets/otros.png" title="Otros" /></div>
             </div>
           </div>
 
@@ -54,10 +54,10 @@
               <span>{{ selecciones.carne ? selecciones.carne : 'Carne' }}</span>
             </div>
             <div class="sub-burbujas">
-              <div class="burbuja" :class="{ activo: selecciones.carne === 'Vaca' }" @click="seleccionar('carne', 'Vaca')"><img src="../assets/vaca.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.carne === 'Pollo' }" @click="seleccionar('carne', 'Pollo')"><img src="../assets/pollo.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.carne === 'Pavo' }" @click="seleccionar('carne', 'Pavo')"><img src="../assets/pavo.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.carne === 'Otros' }" @click="seleccionar('carne', 'Otros')"><img src="../assets/otros.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.carne === 'Vaca' }" @click="seleccionar('carne', 'Vaca')"><img src="../assets/vaca.png" title="Vaca" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.carne === 'Pollo' }" @click="seleccionar('carne', 'Pollo')"><img src="../assets/pollo.png" title="Pollo" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.carne === 'Pavo' }" @click="seleccionar('carne', 'Pavo')"><img src="../assets/pavo.png" title="Pavo" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.carne === 'Otros' }" @click="seleccionar('carne', 'Otros')"><img src="../assets/otros.png" title="Otros" /></div>
             </div>
           </div>
 
@@ -69,10 +69,10 @@
               <span>{{ selecciones.lacteos ? selecciones.lacteos : 'Lácteos' }}</span>
             </div>
             <div class="sub-burbujas">
-              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Queso' }" @click="seleccionar('lacteos', 'Queso')"><img src="../assets/queso.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Leche' }" @click="seleccionar('lacteos', 'Leche')"><img src="../assets/leche.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Yogur' }" @click="seleccionar('lacteos', 'Yogur')"><img src="../assets/yogur.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Otros' }" @click="seleccionar('lacteos', 'Otros')"><img src="../assets/otros.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Queso' }" @click="seleccionar('lacteos', 'Queso')"><img src="../assets/queso.png" title="Queso" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Leche' }" @click="seleccionar('lacteos', 'Leche')"><img src="../assets/leche.png" title="Leche" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Yogur' }" @click="seleccionar('lacteos', 'Yogur')"><img src="../assets/yogur.png" title="Yogur" /></div>
+              <div class="burbuja" :class="{ activo: selecciones.lacteos === 'Otros' }" @click="seleccionar('lacteos', 'Otros')"><img src="../assets/otros.png" title="Otros" /></div>
             </div>
           </div>
         </div>
@@ -121,18 +121,22 @@
               <span>{{ selecciones.otros_cat ? selecciones.otros_cat : 'Otros' }}</span>
             </div>
             <div class="sub-burbujas">
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Huevos' }" @click="seleccionar('otros_cat', 'Huevos')"><img src="../assets/huevos.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pan' }" @click="seleccionar('otros_cat', 'Pan')"><img src="../assets/pan.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Aceite' }" @click="seleccionar('otros_cat', 'Aceite')"><img src="../assets/aceite.png"></div>
-              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pasta' }" @click="seleccionar('otros_cat', 'Pasta')"><img src="../assets/pasta.png"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Huevos' }" @click="seleccionar('otros_cat', 'Huevos')"><img src="../assets/huevos.png" title="Huevos"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pan' }" @click="seleccionar('otros_cat', 'Pan')"><img src="../assets/pan.png" title="Pan"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Aceite' }" @click="seleccionar('otros_cat', 'Aceite')"><img src="../assets/aceite.png" title="Aceite"></div>
+              <div class="burbuja" :class="{ activo: selecciones.otros_cat === 'Pasta' }" @click="seleccionar('otros_cat', 'Pasta')"><img src="../assets/pasta.png" title="Pasta"></div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="footer-acciones">
-          <button @click="irAReceta" class="btn-ver-receta">
-          Ver receta
+          <button 
+            @click="irAReceta" 
+            class="btn-ver-receta" 
+            :disabled="!tieneIngredientes"
+          >
+            Ver receta
           </button>
       </div>
 
@@ -141,13 +145,21 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 
 // Definimos lo que mandamos para arriba al componente padre (App.vue)
 const emit = defineEmits(['volver', 'ver-receta']);
 
 // Guardamos cuál está desplegada. Si es null significa que están todas cerradas
 const abierta = ref(null);
+
+// Propiedad computada para verificar si hay al menos un ingrediente seleccionado
+const tieneIngredientes = computed(() => {
+  return !!(selecciones.verdura || selecciones.carne || selecciones.lacteos || selecciones.otros_cat);
+});
+
+// Variable para controlar si se ha intentado enviar el formulario sin éxito
+const errorIngredientes = ref(false);
 
 // Agrupamos los datos seleccionados en un único objeto reactive para tenerlo todo ordenado
 const selecciones = reactive({
@@ -169,9 +181,18 @@ const toggle = (categoria) => {
 const seleccionar = (categoria, valor) => {
   selecciones[categoria] = valor;
   abierta.value = null; 
+
+  // Si selecciona un ingrediente válido, limpiamos el aviso de error inmediatamente
+  if (tieneIngredientes.value) {
+    errorIngredientes.value = false;
+  }
 };
 
 const irAReceta = () => {
+  if (!tieneIngredientes.value) {
+    errorIngredientes.value = true;
+    return;
+  }
   emit('ver-receta', selecciones);
 };
 </script>
@@ -346,6 +367,14 @@ const irAReceta = () => {
 
 .btn-ver-receta:active {
   transform: scale(0.95);
+}
+
+.btn-ver-receta:disabled {
+  background-color: #ccc;
+  color: #666;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .icono-principal.seleccionado {
