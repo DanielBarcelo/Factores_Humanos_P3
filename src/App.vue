@@ -7,7 +7,7 @@ import PlanificarMenuView from './components/PlanificarMenuView.vue'
 import ModoConcentracionView from './components/ModoConcentracionView.vue'
 import LibroRecetasView from './components/LibroRecetasView.vue'
 
-// Sistema manual de rutas: usamos un String reactivo para saber qué componente pintar
+// Usamos un String reactivo para saber qué componente pintar
 const pantallaActual = ref('home')
 // Usamos un array como pila para guardar el orden de las pantallas y poder volver atrás
 const historial = ref(['home'])
@@ -17,6 +17,9 @@ const datosPlanificacion = ref(null)
 const recetaSeleccionada = ref(null)
 const modoLibro = ref('detalle') 
 const planCompletoFinal = ref([])
+
+const contextoParaLibro = ref([])
+const momentoParaLibro = ref('')
 
 // Para cambiar de pantalla, metemos el nuevo nombre en el String y lo sumamos al historial
 const irAPantalla = (nombre) => {
@@ -43,8 +46,20 @@ const irAConcentracionConDatos = (datosRecibidos) => {
   irAPantalla('modo-concentracion')         
 }
 
-const abrirLibroDetalle = (receta) => {
-  recetaSeleccionada.value = receta;
+// Función para recibir las tarjetas y el momento del dia
+const abrirLibroDetalle = (datosEmitidos) => {
+  if (datosEmitidos && datosEmitidos.tarjetas) {
+    // Si el evento viene con el formato de ModoConcentracion
+    recetaSeleccionada.value = datosEmitidos.receta;
+    contextoParaLibro.value = datosEmitidos.tarjetas;
+    momentoParaLibro.value = datosEmitidos.momento;
+  } else {
+    // Si viene solo la receta pelada de otro sitio
+    recetaSeleccionada.value = datosEmitidos;
+    contextoParaLibro.value = [];
+    momentoParaLibro.value = '';
+  }
+  
   modoLibro.value = 'detalle';
   irAPantalla('libro-recetas');
 };
@@ -108,6 +123,8 @@ const abrirLibroRevision = (planCompleto) => {
       :modo="modoLibro" 
       :plan-completo="planCompletoFinal"
       :datos-config="datosPlanificacion"
+      :contexto-detalle="contextoParaLibro"
+      :momento-detalle="momentoParaLibro"
     />
 
   </div>

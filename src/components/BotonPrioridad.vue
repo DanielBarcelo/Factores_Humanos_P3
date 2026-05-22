@@ -9,7 +9,6 @@
 </template>
 
 <script setup>
-// Validación de propiedades
 defineProps({
   valor: {
     type: String,

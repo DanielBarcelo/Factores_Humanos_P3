@@ -32,7 +32,7 @@
         alt="Guardar receta" 
         class="marcapagina-icono"
         @click="toggleGuardarReceta"
-        title="Guardar receta"
+        :title="recetaMostrada.guardada ? 'Eliminar de mis recetas' : 'Guardar en mis recetas'"
       >
       
       <div class="papel-contenido">
@@ -73,7 +73,6 @@
 <script setup>
 import { ref, computed } from 'vue';
 
-// Importamos los assets en la parte superior para asegurarnos de que Vite gestione correctamente las rutas en producción
 import iconOllasVerde from '../assets/ollas_verde.png';
 import iconOllasAmarillo from '../assets/ollas_amarillo.png';
 import iconMarcapagina from '../assets/marcapagina.png';
@@ -135,7 +134,6 @@ const toggleGuardarReceta = () => {
 </script>
 
 <style scoped>
-/* Estilos en cascada (CSS) organizados de elementos globales a contenedores específicos */
 .low-effort-container {
   padding: 20px;
   display: flex;
@@ -172,7 +170,7 @@ const toggleGuardarReceta = () => {
   object-fit: contain;
 }
 
-/* Contenedor del Libro */
+/* Contenedor del libro */
 .papel-wrapper {
   position: relative;
   display: flex;
@@ -188,7 +186,6 @@ const toggleGuardarReceta = () => {
   display: block;
 }
 
-/* Marcapáginas posicionado de forma absoluta respecto a su contenedor relativo */
 .marcapagina-icono {
   position: absolute;
   top: -2%; 
@@ -215,7 +212,6 @@ const toggleGuardarReceta = () => {
   box-sizing: border-box;
 }
 
-/* Distribución de las páginas utilizando porcentajes para asegurar el diseño responsivo sin frameworks */
 .columna {
   width: 50%; 
   display: flex;
@@ -239,7 +235,6 @@ const toggleGuardarReceta = () => {
   width: 100%;
 }
 
-/* Botón Recarga */
 .recarga-container {
   margin-top: 30px;
   display: flex;
@@ -275,7 +270,6 @@ const toggleGuardarReceta = () => {
   height: auto;
 }
 
-/* Usamos Media Queries para adaptar tipografías y proporciones según el ancho de pantalla del dispositivo */
 @media (max-width: 900px) {
   .columna h3 {
     font-size: 1.4rem;
@@ -296,25 +290,50 @@ const toggleGuardarReceta = () => {
   }
 }
 
-@media (max-width: 600px) {
-  .columna h3 {
-    font-size: 1.1rem;
-    margin-bottom: 5px;
+@media (max-width: 950px) {
+  .papel-img {
+    display: none;
   }
-  .columna p {
-    font-size: 0.7rem;
-    line-height: 1.2;
+
+  .papel-wrapper {
+    background-color: #fff9ef;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 2px solid #e0d4c3;
+    padding-bottom: 20px;
+    margin-top: 15px;
+    width: 100%;
   }
-  .txt-recarga {
-    font-size: 0.75rem;
+
+  .papel-contenido {
+    position: relative; 
+    flex-direction: column;
+    padding: 25px 20px;
+    gap: 30px;
   }
-  .btn-recarga img {
-    width: 45px;
+
+  .columna {
+    width: 100%;
+    overflow-y: visible;
+    padding: 0;
   }
+
+  .receta-header {
+    padding-left: 0;
+  }
+
+  .receta-header h1 {
+    font-size: 1.8rem;
+  }
+
   .marcapagina-icono {
-    width: 30px; 
-    top: -3%;
-    right: 3%;
+    top: -15px;
+    right: 15px;
+    width: 40px; 
+  }
+
+  .info-meta {
+    font-size: 0.95rem; 
   }
 }
 </style>

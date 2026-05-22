@@ -262,7 +262,6 @@ const irAReceta = () => {
   width: 110px;
 }
 
-/* Subimos el z-index de la que se abre para que el desplegable no quede oculto detrás de la fila inferior */
 .categoria-wrapper.is-open {
   z-index: 20;
 }
@@ -328,7 +327,6 @@ const irAReceta = () => {
   font-weight: bold;
 }
 
-/* Bajamos un pelín el texto y las imágenes de las sub-burbujas para que no queden tan pegados arriba */
 .burbuja span,
 .burbuja img {
   margin-top: 4px;
@@ -391,12 +389,10 @@ const irAReceta = () => {
   color: #fff;
 }
 
-/* Forzamos que la imagen de los trastos gane en tamaño al width general de 45px */
 .img-trastos {
   width: 55px !important; 
 }
 
-/* Ajustes de pantalla para tablets y móviles según lo visto en las prácticas */
 @media (max-width: 768px) {
   .header-principal h1 {
     font-size: 2rem;

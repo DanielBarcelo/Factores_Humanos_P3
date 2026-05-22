@@ -6,7 +6,7 @@
       <h2 class="subtitulo-momento">{{ momentoActual.charAt(0).toUpperCase() + momentoActual.slice(1) }}</h2>
     </header>
 
-<div class="carrusel-wrapper">
+    <div class="carrusel-wrapper">
       <div class="carrusel-tarjetas">
         
         <div 
@@ -24,7 +24,8 @@
             :receta="tarjeta.receta"
             :fijada="tarjeta.fijada"
             @fijar="toggleFijarTarjeta(index)"
-            @ver-detalle="$emit('ver-detalle', $event)"
+            @guardar="toggleGuardarReceta" 
+            @ver-detalle="$emit('ver-detalle', { receta: $event, tarjetas: tarjetasActuales, momento: momentoActual })"
           />
         </div>
 
@@ -33,7 +34,7 @@
 
     <div class="controles-inferiores">
       
-      <div class="control-item recarga-especial" @click="refrescarRecetas">
+      <div class="control-item" @click="refrescarRecetas" title="Mostrar otras recetas adaptadas a tus preferencias">
         <button class="btn-recarga-img">
           <img src="../assets/boton_recarga.png" alt="Recargar">
         </button>
@@ -45,15 +46,17 @@
         @click="botonConfirmarDesbloqueado ? confirmarSeleccion() : null" 
         :class="{ 'desactivado': !botonConfirmarDesbloqueado }"
       >
-        <button class="btn-circular check-btn">
+        <button class="btn-circular check-btn" title="Confirmar selección de recetas para este momento del día">
           <span>✔</span>
         </button>
-        <span class="txt-control">Confirmar selección<br>de recetas</span>
+        <span class="txt-control">Confirmar selección</span>
       </div>
 
       <div class="control-item solo-texto">
-        <span class="txt-control" style="margin-bottom: 5px;">Recetas fijadas<br></span>
-        <div class="contador-badge">{{ totalFijadas }}</div>
+        <div class="btn-circular check-btn" title="Número de recetas fijadas">
+          <span>{{ totalFijadas }}</span>
+        </div>
+        <span class="txt-control">Recetas<br>fijadas</span>
       </div>
 
     </div>
@@ -71,43 +74,61 @@ const props = defineProps({
 
 const emit = defineEmits(['ver-detalle', 'finalizar-plan'])
 
-// REQUISITO 1: BASE DE DATOS EXTENDIDA CON PROPIEDAD 'imagen'
-const baseDeDatosRecetas = [
+const baseDeDatosRecetas = ref([
   // --- DESAYUNOS ---
-  { id: 1, nombre: 'Pancakes de Avena', imagen: 'pancakes.jpg', descripcion: 'Desayuno alto en proteínas ideal para antes o después de entrenar.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
-  { id: 2, nombre: 'Huevos Revueltos con Pavo', imagen: 'huevos_pavo.jpg', descripcion: 'Mucha proteína y energía rápida para empezar el día con fuerza.', momento: 'desayuno', guardada: false, necesidad: 'ejercicio', trastos: 'pocos' },
-  { id: 3, nombre: 'Tortilla de Claras', imagen: 'tortillas.jpg', descripcion: 'Opción ultraligera y proteica para definir musculatura.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
-  { id: 4, nombre: 'Tostadas con Aguacate', imagen: 'tostadas_aguacate.jpg', descripcion: 'Grasas saludables perfectas para mantener el foco mental toda la mañana.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 5, nombre: 'Batido de Matcha y Plátano', imagen: 'batido_matcha.jpg', descripcion: 'Antioxidantes y energía sostenida sin el bajón del café tradicional.', momento: 'desayuno', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 6, nombre: 'Tostadas con Crema de Cacahuete', imagen: 'tostadas_cacahuete.jpg', descripcion: 'Rico en fósforo y grasas buenas para el cerebro.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 7, nombre: 'Yogur con Granola', imagen: 'yogur_granola.jpg', descripcion: 'Un clásico económico, rápido de preparar y muy saciante.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
-  { id: 8, nombre: 'Porridge de Avena y Manzana', imagen: 'porridge.jpg', descripcion: 'Ingredientes de despensa muy baratos que rinden para muchos días.', momento: 'desayuno', guardada: false, necesidad: 'ahorrar', trastos: 'pocos' },
-  { id: 9, nombre: 'Pan con Tomate y Aceite', imagen: 'pan_tomate.jpg', descripcion: 'El desayuno mediterráneo por excelencia, rico y muy asequible.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
+  { 
+    id: 1, nombre: 'Pancakes de Avena', imagen: 'pancakes.jpg', descripcion: 'Desayuno alto en proteínas ideal para antes o después de entrenar.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos',
+    ingredientes: ['50g de avena triturada', '2 huevos (o claras)', '1 plátano maduro', 'Canela'],
+    pasos: ['Machaca el plátano y mézclalo con los huevos.', 'Añade la avena y la canela.', 'Cocina en una sartén a fuego medio vuelta y vuelta.']
+  },
+  { 
+    id: 2, nombre: 'Huevos Revueltos con Pavo', imagen: 'huevos_pavo.jpg', descripcion: 'Mucha proteína y energía rápida para empezar el día con fuerza.', momento: 'desayuno', guardada: false, necesidad: 'ejercicio', trastos: 'pocos',
+    ingredientes: ['3 huevos', '50g de pechuga de pavo', 'Aceite de oliva', 'Sal y pimienta'],
+    pasos: ['Bate los huevos en un bol.', 'Corta el pavo en taquitos.', 'Cuaja los huevos en la sartén junto al pavo sin dejar de remover.']
+  },
+  { 
+    id: 3, nombre: 'Tortilla de Claras', imagen: 'tortillas.jpg', descripcion: 'Opción ultraligera y proteica para definir musculatura.', momento: 'desayuno', guardada: true, necesidad: 'ejercicio', trastos: 'pocos',
+    ingredientes: ['200ml de claras de huevo pasteurizadas', '1 pizca de sal', 'Especias al gusto'],
+    pasos: ['Calienta bien la sartén.', 'Vierte las claras y baja el fuego.', 'Dobla cuando empiece a cuajar.']
+  },
+  { 
+    id: 4, nombre: 'Tostadas con Aguacate', imagen: 'tostadas_aguacate.jpg', descripcion: 'Grasas saludables perfectas para mantener el foco mental toda la mañana.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos',
+    ingredientes: ['2 rebanadas de pan integral', '1/2 aguacate maduro', 'Semillas de sésamo', 'Aceite de oliva y sal'],
+    pasos: ['Tuesta el pan.', 'Unta el aguacate por encima.', 'Añade un chorrito de aceite, sal y semillas.']
+  },
+  { id: 5, nombre: 'Batido de Matcha y Plátano', imagen: 'batido_matcha.jpg', descripcion: 'Antioxidantes y energía sostenida sin el bajón del café tradicional.', momento: 'desayuno', guardada: true, necesidad: 'concentracion', trastos: 'pocos', ingredientes: ['Leche', 'Matcha', 'Plátano'], pasos: ['Batir todo.'] },
+  { id: 6, nombre: 'Tostadas con Crema de Cacahuete', imagen: 'tostadas_cacahuete.jpg', descripcion: 'Rico en fósforo y grasas buenas para el cerebro.', momento: 'desayuno', guardada: false, necesidad: 'concentracion', trastos: 'pocos', ingredientes: ['Pan', 'Crema de cacahuete'], pasos: ['Tostar y untar.'] },
+  { id: 7, nombre: 'Yogur con Granola', imagen: 'yogur_granola.jpg', descripcion: 'Un clásico económico, rápido de preparar y muy saciante.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['Yogur natural', 'Granola', 'Miel'], pasos: ['Mezclar en un bol.'] },
+  { id: 8, nombre: 'Porridge de Avena y Manzana', imagen: 'porridge.jpg', descripcion: 'Ingredientes de despensa muy baratos que rinden para muchos días.', momento: 'desayuno', guardada: false, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['Avena', 'Leche', 'Manzana'], pasos: ['Calentar la leche y avena.', 'Añadir manzana troceada.'] },
+  { id: 9, nombre: 'Pan con Tomate y Aceite', imagen: 'pan_tomate.jpg', descripcion: 'El desayuno mediterráneo por excelencia, rico y muy asequible.', momento: 'desayuno', guardada: true, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['Pan', 'Tomate rallado', 'Aceite de oliva'], pasos: ['Tostar pan.', 'Poner tomate y aceite.'] },
 
   // --- COMIDAS ---
-  { id: 10, nombre: 'Arroz con Pollo y Brócoli', imagen: 'arroz_pollo.jpg', descripcion: 'El plato definitivo para recuperación muscular. Carbohidratos y proteína limpia.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'medios' },
-  { id: 11, nombre: 'Pasta Integral con Atún', imagen: 'pasta_atun.jpg', descripcion: 'Recarga de glucógeno y proteínas. Perfecto para los días de entrenamiento pesado.', momento: 'comida', guardada: false, necesidad: 'ejercicio', trastos: 'pocos' },
-  { id: 12, nombre: 'Ternera con Boniato', imagen: 'ternera_boniato.jpg', descripcion: 'Hierro y carbohidratos de absorción lenta para máxima fuerza.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'muchos' },
-  { id: 13, nombre: 'Salmón al Horno', imagen: 'salmon_horno.jpg', descripcion: 'Dosis masiva de Omega-3, el mejor aliado para largas sesiones de estudio o trabajo.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'medios' },
-  { id: 14, nombre: 'Ensalada de Quinoa y Nueces', imagen: 'ensalada_quinoa.jpg', descripcion: 'Superalimentos combinados para evitar la pesadez y el sueño después de comer.', momento: 'comida', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 15, nombre: 'Poke Bowl de Atún', imagen: 'poke_atun.jpg', descripcion: 'Comida fresca, ligera y rica en ácidos grasos para la memoria.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 16, nombre: 'Lentejas Estofadas', imagen: 'lentejas.jpg', descripcion: 'Nutrición espectacular a un precio ridículo. Rinde para varios tuppers.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'medios' },
-  { id: 17, nombre: 'Macarrones con Tomate', imagen: 'macarrones.jpg', descripcion: 'Un salvavidas de fin de mes. Fácil, rapidísimo y gusta a todo el mundo.', momento: 'comida', guardada: false, necesidad: 'ahorrar', trastos: 'muchos' },
-  { id: 18, nombre: 'Garbanzos con Espinacas', imagen: 'garbanzos_espinacas.jpg', descripcion: 'Legumbres de bote salteadas. Nutritivo y cuida tu bolsillo.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
+  { 
+    id: 10, nombre: 'Arroz con Pollo y Brócoli', imagen: 'arroz_pollo.jpg', descripcion: 'El plato definitivo para recuperación muscular. Carbohidratos y proteína limpia.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'medios',
+    ingredientes: ['80g de arroz basmati', '150g de pechuga de pollo', '100g de brócoli', 'Salsa de soja'],
+    pasos: ['Cuece el arroz y el brócoli por separado.', 'Haz el pollo a la plancha.', 'Mezcla todo con un poco de salsa de soja.']
+  },
+  { id: 11, nombre: 'Pasta Integral con Atún', imagen: 'pasta_atun.jpg', descripcion: 'Recarga de glucógeno y proteínas. Perfecto para los días de entrenamiento pesado.', momento: 'comida', guardada: false, necesidad: 'ejercicio', trastos: 'pocos', ingredientes: ['Macarrones integrales', '2 latas de atún', 'Tomate frito'], pasos: ['Cocer pasta.', 'Mezclar con atún y tomate.'] },
+  { id: 12, nombre: 'Ternera con Boniato', imagen: 'ternera_boniato.jpg', descripcion: 'Hierro y carbohidratos de absorción lenta para máxima fuerza.', momento: 'comida', guardada: true, necesidad: 'ejercicio', trastos: 'muchos', ingredientes: ['Filete de ternera', '1 boniato', 'Especias'], pasos: ['Asar boniato.', 'Hacer ternera a la plancha.'] },
+  { id: 13, nombre: 'Salmón al Horno', imagen: 'salmon_horno.jpg', descripcion: 'Dosis masiva de Omega-3, el mejor aliado para largas sesiones de estudio o trabajo.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'medios', ingredientes: ['Lomo de salmón', 'Limón', 'Eneldo'], pasos: ['Hornear salmón a 200ºC por 15 min.'] },
+  { id: 14, nombre: 'Ensalada de Quinoa y Nueces', imagen: 'ensalada_quinoa.jpg', descripcion: 'Superalimentos combinados para evitar la pesadez y el sueño después de comer.', momento: 'comida', guardada: true, necesidad: 'concentracion', trastos: 'pocos', ingredientes: ['Quinoa cocida', 'Nueces', 'Tomates cherry'], pasos: ['Mezclar todo y aliñar.'] },
+  { id: 15, nombre: 'Poke Bowl de Atún', imagen: 'poke_atun.jpg', descripcion: 'Comida fresca, ligera y rica en ácidos grasos para la memoria.', momento: 'comida', guardada: false, necesidad: 'concentracion', trastos: 'pocos', ingredientes: ['Arroz sushi', 'Atún crudo', 'Aguacate', 'Edamame'], pasos: ['Montar el bowl y aliñar con soja.'] },
+  { id: 16, nombre: 'Lentejas Estofadas', imagen: 'lentejas.jpg', descripcion: 'Nutrición espectacular a un precio ridículo. Rinde para varios tuppers.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'medios', ingredientes: ['Lentejas', 'Zanahoria', 'Patata', 'Cebolla'], pasos: ['Sofreír verduras.', 'Añadir lentejas y agua, cocer 40 min.'] },
+  { id: 17, nombre: 'Macarrones con Tomate', imagen: 'macarrones.jpg', descripcion: 'Un salvavidas de fin de mes. Fácil, rapidísimo y gusta a todo el mundo.', momento: 'comida', guardada: false, necesidad: 'ahorrar', trastos: 'muchos', ingredientes: ['Pasta', 'Tomate frito', 'Queso rallado'], pasos: ['Hervir pasta.', 'Mezclar con tomate y queso.'] },
+  { id: 18, nombre: 'Garbanzos con Espinacas', imagen: 'garbanzos_espinacas.jpg', descripcion: 'Legumbres de bote salteadas. Nutritivo y cuida tu bolsillo.', momento: 'comida', guardada: true, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['Bote de garbanzos', 'Espinacas frescas', 'Ajo'], pasos: ['Dorar el ajo.', 'Saltear las espinacas y garbanzos.'] },
 
   // --- CENAS ---
-  { id: 19, nombre: 'Ensalada de Pollo Asado', imagen: 'ensalada_pollo.jpg', descripcion: 'Cena ligera alta en proteína para alimentar el músculo mientras duermes.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'pocos' },
-  { id: 20, nombre: 'Merluza al Vapor', imagen: 'merluza.jpg', descripcion: 'Cero grasas pesadas, digestión rápida y proteína de alta calidad.', momento: 'cena', guardada: false, necesidad: 'ejercicio', trastos: 'medios' },
-  { id: 21, nombre: 'Pechuga de Pavo a la Plancha', imagen: 'pavo_plancha.jpg', descripcion: 'Acompañada de espárragos. Simple y directo para tu dieta.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'medios' },
-  { id: 22, nombre: 'Crema de Calabaza', imagen: 'crema_calabaza.jpg', descripcion: 'Cena muy suave que facilita el descanso nocturno y asienta las ideas del día.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'muchos' },
-  { id: 23, nombre: 'Pescado Azul al Horno', imagen: 'pescado_azul.jpg', descripcion: 'Sardinas o caballa. Un último empujón de grasas saludables antes de dormir.', momento: 'cena', guardada: false, necesidad: 'concentracion', trastos: 'medios' },
-  { id: 24, nombre: 'Ensalada de Espinacas', imagen: 'ensalada_espinacas.jpg', descripcion: 'Rica en magnesio para calmar el sistema nervioso tras un día de máxima atención.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'pocos' },
-  { id: 25, nombre: 'Tortilla Francesa', imagen: 'tortilla_francesa.jpg', descripcion: 'Dos huevos y listo. La cena más socorrida, barata y rápida que existe.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'pocos' },
-  { id: 26, nombre: 'Sopa de Fideos', imagen: 'sopa_fideos.jpg', descripcion: 'Reconfortante, caliente e ideal para aprovechar caldo casero.', momento: 'cena', guardada: true, necesidad: 'ahorrar', trastos: 'pocos' },
-  { id: 27, nombre: 'Salteado de Verduras', imagen: 'salteado_verduras.jpg', descripcion: 'Aprovecha las verduras de temporada que estén en oferta en el súper.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'medios' },
-]
+  { id: 19, nombre: 'Ensalada de Pollo Asado', imagen: 'ensalada_pollo.jpg', descripcion: 'Cena ligera alta en proteína para alimentar el músculo mientras duermes.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'pocos', ingredientes: ['Lechuga', 'Restos de pollo asado', 'Tomate'], pasos: ['Mezclar ingredientes.'] },
+  { id: 20, nombre: 'Merluza al Vapor', imagen: 'merluza.jpg', descripcion: 'Cero grasas pesadas, digestión rápida y proteína de alta calidad.', momento: 'cena', guardada: false, necesidad: 'ejercicio', trastos: 'medios', ingredientes: ['Lomo de merluza', 'Patata cocida'], pasos: ['Cocinar merluza al vapor 10 min.'] },
+  { id: 21, nombre: 'Pechuga de Pavo a la Plancha', imagen: 'pavo_plancha.jpg', descripcion: 'Acompañada de espárragos. Simple y directo para tu dieta.', momento: 'cena', guardada: true, necesidad: 'ejercicio', trastos: 'medios', ingredientes: ['Pechuga de pavo', 'Espárragos trigueros'], pasos: ['Hacer todo a la plancha con poco aceite.'] },
+  { id: 22, nombre: 'Crema de Calabaza', imagen: 'crema_calabaza.jpg', descripcion: 'Cena muy suave que facilita el descanso nocturno y asienta las ideas del día.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'muchos', ingredientes: ['Calabaza', 'Puerro', 'Caldo de verduras'], pasos: ['Hervir verduras.', 'Triturar hasta hacer puré.'] },
+  { id: 23, nombre: 'Pescado Azul al Horno', imagen: 'pescado_azul.jpg', descripcion: 'Sardinas o caballa. Un último empujón de grasas saludables antes de dormir.', momento: 'cena', guardada: false, necesidad: 'concentracion', trastos: 'medios', ingredientes: ['Caballa o sardinas', 'Ajo y perejil'], pasos: ['Hornear con majado de ajo y perejil.'] },
+  { id: 24, nombre: 'Ensalada de Espinacas', imagen: 'ensalada_espinacas.jpg', descripcion: 'Rica en magnesio para calmar el sistema nervioso tras un día de máxima atención.', momento: 'cena', guardada: true, necesidad: 'concentracion', trastos: 'pocos', ingredientes: ['Espinacas frescas', 'Queso fresco', 'Nueces'], pasos: ['Mezclar y aliñar suave.'] },
+  { id: 25, nombre: 'Tortilla Francesa', imagen: 'tortilla_francesa.jpg', descripcion: 'Dos huevos y listo. La cena más socorrida, barata y rápida que existe.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['2 huevos', 'Sal', 'Aceite'], pasos: ['Batir huevos.', 'Cuajar en la sartén.'] },
+  { id: 26, nombre: 'Sopa de Fideos', imagen: 'sopa_fideos.jpg', descripcion: 'Reconfortante, caliente e ideal para aprovechar caldo casero.', momento: 'cena', guardada: true, necesidad: 'ahorrar', trastos: 'pocos', ingredientes: ['Caldo de pollo', 'Fideos finos'], pasos: ['Hervir caldo.', 'Cocer fideos 3 min.'] },
+  { id: 27, nombre: 'Salteado de Verduras', imagen: 'salteado_verduras.jpg', descripcion: 'Aprovecha las verduras de temporada que estén en oferta en el súper.', momento: 'cena', guardada: false, necesidad: 'ahorrar', trastos: 'medios', ingredientes: ['Verduras variadas', 'Salsa de soja'], pasos: ['Saltear verduras a fuego fuerte con soja.'] },
+])
 
-// 2. ESTADOS
 const indiceMomentoActual = ref(0) 
 const tarjetasActuales = ref([])     
 const historialSeleccionado = ref([]) 
@@ -125,7 +146,7 @@ const momentoActual = computed(() => {
 })
 
 const recetasFiltradas = computed(() => {
-  return baseDeDatosRecetas.filter(receta => receta.momento === momentoActual.value)
+  return baseDeDatosRecetas.value.filter(receta => receta.momento === momentoActual.value)
 })
 
 const botonConfirmarDesbloqueado = computed(() => {
@@ -137,7 +158,13 @@ const totalFijadas = computed(() => {
   return tarjetasActuales.value.filter(t => t.fijada).length
 })
 
-// 3. FUNCIONES LÓGICAS
+const toggleGuardarReceta = (recetaAguardar) => {
+  const recetaEnBD = baseDeDatosRecetas.value.find(r => r.id === recetaAguardar.id);
+  if (recetaEnBD) {
+    recetaEnBD.guardada = !recetaEnBD.guardada;
+  }
+}
+
 const inicializarTarjetas = () => {
   if (!props.datos?.dias) return
   
@@ -152,47 +179,73 @@ const inicializarTarjetas = () => {
 }
 
 const refrescarRecetas = () => {
-  const disponibles = recetasFiltradas.value
-  if (disponibles.length === 0) return
+  const disponibles = recetasFiltradas.value;
+  if (disponibles.length === 0) return;
+
+  // Registramos qué recetas NO podemos usar porque ya están fijadas por el usuario
+  const idsFijados = tarjetasActuales.value
+    .filter(t => t.fijada && t.receta)
+    .map(t => t.receta.id);
+
+  // Llevamos un registro de lo que vamos asignando en este mismo clic para no repetir entre tarjetas
+  const idsOcupados = [...idsFijados];
 
   tarjetasActuales.value = tarjetasActuales.value.map(tarjeta => {
-    if (tarjeta.fijada && tarjeta.receta !== null) return tarjeta
+    // Si la tarjeta está fijada, no la tocamos
+    if (tarjeta.fijada && tarjeta.receta !== null) {
+      return tarjeta;
+    }
+
+    const idActual = tarjeta.receta ? tarjeta.receta.id : null;
+
+    // Buscamos recetas que NO estén ni fijadas ni asignadas a otra tarjeta en este bucle
+    let libres = disponibles.filter(r => !idsOcupados.includes(r.id));
+
+    if (libres.length === 0) {
+      libres = disponibles.filter(r => !idsFijados.includes(r.id));
+      if (libres.length === 0) libres = [...disponibles];
+    }
+
+    // Buscamos candidatos filtrando por prioridad y obligando a que NO SEA LA MISMA de ahora
+    let candidatos = libres.filter(r => {
+      const matchNec = !props.datos?.necesidad || r.necesidad === props.datos.necesidad;
+      const matchPri = !props.datos?.prioridad || 
+        (props.datos.prioridad === 'propias' && r.guardada) || 
+        (props.datos.prioridad === 'nuevas' && !r.guardada);
+      return matchNec && matchPri && r.id !== idActual; // Forzamos que sea distinta
+    });
+
+    // Si somos muy estrictos y no quedan, relajamos la prioridad (solo necesidad)
+    if (candidatos.length === 0) {
+      candidatos = libres.filter(r => {
+        const matchNec = !props.datos?.necesidad || r.necesidad === props.datos.necesidad;
+        return matchNec && r.id !== idActual;
+      });
+    }
+
+    // Si aún así no quedan, agarramos cualquiera que sea diferente a la actual
+    if (candidatos.length === 0) {
+      candidatos = libres.filter(r => r.id !== idActual);
+    }
+
+    // Si la única opción real es la misma que ya tiene, la repetimos
+    if (candidatos.length === 0) {
+      candidatos = libres;
+    }
+
+    // Asignamos una receta al azar usando nuestro índice rotatorio
+    const elegida = candidatos[indiceRotacion.value % candidatos.length];
+    indiceRotacion.value++;
     
-    let poolElegible = disponibles;
-
-    if (props.datos?.necesidad) {
-      const porNecesidad = poolElegible.filter(r => r.necesidad === props.datos.necesidad);
-      if (porNecesidad.length > 0) poolElegible = porNecesidad;
-    }
-
-    if (props.datos?.prioridad === 'propias') {
-      const guardadas = poolElegible.filter(r => r.guardada === true);
-      if (guardadas.length > 0) poolElegible = guardadas;
-    } else if (props.datos?.prioridad === 'nuevas') {
-      const nuevas = poolElegible.filter(r => r.guardada === false);
-      if (nuevas.length > 0) poolElegible = nuevas;
-    }
-
-    let recetaAsignada;
-
-    if (!tarjeta.receta) {
-      recetaAsignada = poolElegible[indiceRotacion.value % poolElegible.length];
-      indiceRotacion.value++;
-    } else {
-      const indexActual = poolElegible.findIndex(r => r.id === tarjeta.receta.id);
-      let nextIndex = 0;
-      if (indexActual !== -1) {
-        nextIndex = (indexActual + 1) % poolElegible.length;
-      }
-      recetaAsignada = poolElegible[nextIndex];
-    }
+    // Marcamos esta elegida como "ocupada" para la siguiente tarjeta
+    idsOcupados.push(elegida.id);
 
     return {
       ...tarjeta,
-      receta: recetaAsignada
-    }
-  })
-}
+      receta: elegida
+    };
+  });
+};
 
 const toggleFijarTarjeta = (index) => {
   if (!tarjetasActuales.value[index].receta) return 
@@ -215,7 +268,6 @@ const confirmarSeleccion = () => {
   }
 }
 
-// --- LÓGICA DE DRAG AND DROP ---
 const arrastrandoIndex = ref(null);
 
 const iniciarArrastre = (event, index) => {
@@ -250,31 +302,33 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* CONTENEDOR GENERAL */
 .concentracion-container {
   padding: 0 0 20px 0;
   display: flex;
   flex-direction: column;
 }
 
-/* CABECERA Y TÍTULOS */
 .header-titulos {
   padding: 0 5%;
   margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 .header-titulos h1 {
   font-size: 2rem;
   margin-bottom: 5px;
   color: #1a1a1a;
+  text-align: left;
 }
 .subtitulo-momento {
   font-size: 1.5rem;
   font-weight: bold;
   color: #1a1a1a;
-  margin: 0;
+  margin: 15px 0 0 0;
+  text-align: left;
 }
 
-/* ZONA DEL CARRUSEL DE TARJETAS */
 .carrusel-wrapper {
   width: 100%;
   max-width: 100vw;
@@ -292,7 +346,6 @@ onMounted(() => {
   -webkit-overflow-scrolling: touch; 
 }
 
-/* Estilos del slider */
 .carrusel-tarjetas::-webkit-scrollbar {
   height: 8px; 
 }
@@ -312,11 +365,10 @@ onMounted(() => {
   background: #a8a8a8; 
 }
 
-/* CONTROLES INFERIORES */
 .controles-inferiores {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: center;
   gap: 40px;
   margin-top: 30px;
   padding: 0 20px;
@@ -326,6 +378,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   text-align: center;
   cursor: pointer;
@@ -372,11 +425,6 @@ onMounted(() => {
   font-size: 2rem;
 }
 
-/* ESTILOS REQUISITO 3: Botón de recarga especial (imagen + rotación hover) */
-.recarga-especial {
-  justify-content: flex-end; /* Alinea el texto abajo */
-}
-
 .btn-recarga-img {
   background: none;
   border: none;
@@ -391,12 +439,11 @@ onMounted(() => {
 }
 
 .btn-recarga-img img {
-  width: 100%; /* Ocupa el ancho del botón */
+  width: 100%; 
   height: auto;
 }
 
-/* Efecto hover copiado del botón original */
-.recarga-especial:hover .btn-recarga-img {
+.control-item:hover .btn-recarga-img {
   transform: rotate(15deg) scale(1.1);
 }
 
@@ -405,11 +452,6 @@ onMounted(() => {
   font-size: 0.9rem;
   color: #1a1a1a;
   line-height: 1.2;
-}
-
-.contador-badge {
-  font-size: 1.5rem;
-  font-weight: bold;
 }
 
 .draggable-wrapper {
@@ -422,7 +464,6 @@ onMounted(() => {
   cursor: grabbing;
 }
 
-/* DISEÑO RESPONSIVE */
 @media (max-width: 768px) {
   .header-titulos h1 {
     font-size: 1.5rem;
@@ -453,10 +494,6 @@ onMounted(() => {
 
   .txt-control {
     font-size: 0.8rem; 
-  }
-
-  .contador-badge {
-    font-size: 1.2rem;
   }
 
   .draggable-wrapper {

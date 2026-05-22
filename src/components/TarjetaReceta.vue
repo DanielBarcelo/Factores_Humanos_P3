@@ -16,8 +16,17 @@
         <img 
           :src="fijada ? imgChinchetaNegra : imgChincheta" 
           alt="Pin" 
-          class="icono-chincheta"
+          class="icono-accion"
           title= "Fijar receta para este día"
+        >
+      </div>
+
+      <div class="btn-marcapagina" @click="$emit('guardar', receta)">
+        <img 
+          :src="receta.guardada ? imgMarcapaginaNegro : imgMarcapagina" 
+          alt="Marcapáginas" 
+          class="icono-accion"
+          :title= "receta.guardada ? 'Quitar de mis recetas' : 'Guardar en mis recetas'"
         >
       </div>
       
@@ -38,32 +47,20 @@
 </template>
 
 <script setup>
-// Importamos las imágenes de la chincheta (Requisito 2)
 import imgChincheta from '../assets/chincheta.png';
 import imgChinchetaNegra from '../assets/chincheta_negra.png';
+import imgMarcapagina from '../assets/marcapagina.png';
+import imgMarcapaginaNegro from '../assets/marcapagina_negro.png';
 
 defineProps({
-  dia: {
-    type: String,
-    required: true
-  },
-  receta: {
-    type: Object,
-    required: false,
-    default: null
-  },
-  fijada: {
-    type: Boolean,
-    required: true,
-    default: false
-  }
+  dia: { type: String, required: true },
+  receta: { type: Object, required: false, default: null },
+  fijada: { type: Boolean, required: true, default: false }
 });
 
-defineEmits(['fijar', 'ver-detalle']);
+defineEmits(['fijar', 'ver-detalle', 'guardar']);
 
-// Función para cargar imágenes dinámicas de la base de datos (Requisito 1)
 const obtenerRutaImagen = (nombreArchivo) => {
-  // Soporte para Vite/Webpack. Asume que las fotos están en src/assets/
   return new URL(`../assets/${nombreArchivo}`, import.meta.url).href;
 };
 </script>
@@ -94,24 +91,17 @@ const obtenerRutaImagen = (nombreArchivo) => {
   transition: background-color 0.3s ease;
 }
 
-.trastos-pocos {
-  background-color: #e2f0d9 !important; 
-}
+.trastos-pocos { background-color: #e2f0d9 !important; }
+.trastos-medios { background-color: #fff3cd !important; }
+.trastos-muchos { background-color: #fce4e4 !important; }
 
-.trastos-medios {
-  background-color: #fff3cd !important; 
-}
-
-.trastos-muchos {
-  background-color: #fce4e4 !important; 
-}
-
-.btn-guardar {
+/* Contenedor base para los botones superiores */
+.btn-guardar,
+.btn-marcapagina {
   position: absolute;
   top: 0;
-  left: 15px;
   background: white;
-  padding: 8px 10px 12px 10px; /* Ajustado para las imágenes */
+  padding: 8px 10px 12px 10px;
   border-bottom-left-radius: 5px;
   border-bottom-right-radius: 5px;
   cursor: pointer;
@@ -120,26 +110,39 @@ const obtenerRutaImagen = (nombreArchivo) => {
   display: flex;
   align-items: center;
   justify-content: center;
+
+  transition: transform 0.2s;
 }
 
-/* Estilos para la imagen de la chincheta (Requisito 2) */
-.icono-chincheta {
-  width: 25px; /* Ajusta tamaño según necesites */
+.btn-guardar:hover,
+.btn-marcapagina:hover {
+  transform: scale(1.1);
+}
+
+.btn-guardar {
+  left: 15px;
+}
+
+.btn-marcapagina {
+  right: 15px; 
+}
+
+.icono-accion {
+  width: 25px; 
   height: auto;
 }
 
-/* REQUISITO 1: Estilos para el contenedor de la imagen real */
 .img-receta-container {
   background-color: rgba(0, 0, 0, 0.05); 
   height: 180px;
   width: 100%;
-  overflow: hidden; /* Corta si la imagen no es proporcional */
+  overflow: hidden;
 }
 
 .img-comida {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Ajusta la foto cubriendo el área sin deformarse */
+  object-fit: cover;
   display: block;
 }
 
@@ -163,10 +166,7 @@ const obtenerRutaImagen = (nombreArchivo) => {
   margin-bottom: 20px;
 }
 
-.ver-mas-container {
-  margin-top: auto; 
-}
-
+.ver-mas-container { margin-top: auto; }
 .btn-ver-mas {
   font-weight: bold;
   font-size: 0.9rem;

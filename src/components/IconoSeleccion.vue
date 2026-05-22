@@ -27,8 +27,6 @@ defineProps({
 
 defineEmits(['seleccionar']);
 
-// Truco importante para los exámenes/entregas con Vite: como las rutas con string plano fallan en producción, 
-// usamos la API de URL nativa para mapear los assets dinámicamente según el string que nos llegue
 const obtenerRutaImagen = (nombre) => {
   return new URL(`../assets/${nombre}.png`, import.meta.url).href;
 };
@@ -91,7 +89,6 @@ const obtenerRutaImagen = (nombre) => {
   filter: brightness(0) invert(1);
 }
 
-/* Escalado para pantallas más estrechas usando las Media Queries explicadas en la práctica */
 @media (max-width: 768px) {
   .categoria-wrapper {
     width: 90px;

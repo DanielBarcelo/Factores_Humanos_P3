@@ -17,7 +17,6 @@ header {
     box-sizing: border-box;
 }
 
-/* Estilo base para todos los botones de la app */
 .btn {
   padding: 12px 25px;
   border-radius: 8px;
@@ -25,14 +24,13 @@ header {
   cursor: pointer;
   transition: 0.3s;
   border: 1px solid black;
-  font-family: inherit; /* Para que use la fuente que definas en el body */
+  font-family: inherit; 
 }
 
 .btn:hover {
   opacity: 0.8;
 }
 
-/* Variaciones de color */
 .btn-black {
   background-color: black;
   color: white;
